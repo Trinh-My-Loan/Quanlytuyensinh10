@@ -1,0 +1,6 @@
+<h1>Đợt tuyển sinh</h1>
+<?php if($notice!==''): ?><p class="notice" role="status"><?php echo mvc_h($notice); ?></p><?php endif; ?>
+<form method="get"><input type="hidden" name="route" value="periods.index"><label>Tìm đợt hoặc kỳ thi<input name="q" value="<?php echo mvc_h($keyword); ?>"></label><button>Tìm kiếm</button><a class="button" href="<?php echo mvc_h(mvc_url('periods.create')); ?>">Tạo đợt tuyển sinh</a></form>
+<div class="scroll"><table><thead><tr><th>Mã</th><th>Tên đợt</th><th>Kỳ thi</th><th>Mở đăng ký</th><th>Đóng đăng ký</th><th>Trạng thái</th></tr></thead><tbody>
+<?php $labels=array('mo'=>'Mở','khoa'=>'Khóa','da_xet'=>'Đã xét','cong_bo'=>'Công bố');foreach($periods as $period): ?><tr><td><?php echo (int)$period['id']; ?></td><td><?php echo mvc_h($period['ten_dot']); ?></td><td><?php echo mvc_h($period['ten_ky_thi']); ?></td><td><?php echo mvc_h($period['ngay_mo']); ?></td><td><?php echo mvc_h($period['ngay_dong']); ?></td><td><?php echo mvc_h(isset($labels[$period['trang_thai']])?$labels[$period['trang_thai']]:$period['trang_thai']); ?></td></tr><?php endforeach; ?>
+<?php if(!$periods): ?><tr><td colspan="6">Không có đợt phù hợp.</td></tr><?php endif; ?></tbody></table></div>

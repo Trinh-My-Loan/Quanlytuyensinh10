@@ -1,0 +1,6 @@
+.pac-page .pac-heading-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pac-page .pac-heading-actions .ci-entry-actions{display:contents!important}
+.pac-page .pac-heading-actions>.pac-button,
+.pac-page .pac-heading-actions .ci-entry-actions>button{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;width:240px!important;height:46px!important;min-height:46px!important;padding:8px 12px!important;border-radius:8px!important;font-size:13px!important;font-weight:600!important;line-height:1.3!important;margin:0!important;white-space:normal;text-align:center;text-decoration:none}
+.pac-page .pac-heading-actions i{font-size:14px!important;flex-shrink:0}
+@media(max-width:600px){.pac-page .pac-heading-actions{width:100%}.pac-page .pac-heading-actions>.pac-button,.pac-page .pac-heading-actions .ci-entry-actions>button{width:calc(50% - 5px)!important;min-width:0}}

@@ -1,0 +1,11 @@
+.sh-school-group .sh-table{min-width:980px}
+.sh-school-group .sh-table th:first-child{width:4%}
+.sh-school-group .sh-table th:nth-child(2){width:12%}
+.sh-school-group .sh-table th:nth-child(3){width:22%}
+.sh-school-group .sh-table th:nth-child(4){width:22%}
+.sh-school-group .sh-table th:nth-child(5){width:8%}
+.sh-school-group .sh-table th:nth-child(6){width:15%}
+.sh-school-group .sh-table th:nth-child(7){width:17%}
+.sh-school-group .sh-table-scroll{overflow-x:auto}
+.sh-school-group .sh-operating-status{white-space:nowrap;overflow-wrap:normal}
+.sh-school-group .sh-address-detail{display:block;font-size:11px;line-height:1.5;color:#84949f;margin-top:4px}

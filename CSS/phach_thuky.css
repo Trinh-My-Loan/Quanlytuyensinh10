@@ -1,0 +1,44 @@
+body{background:var(--theme-surface-soft);color:#1e293b;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px}
+.top-navbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 24px;background:linear-gradient(135deg,var(--theme-primary),var(--theme-primary-light));color:#fff}
+.navbar-brand{font-size:17px;font-weight:700}.user-badge{font-size:12px;background:rgba(255,255,255,.2);padding:5px 14px;border-radius:20px;white-space:nowrap}
+.page-links{padding:12px 30px 0}.secretary-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;padding:24px;align-items:start}
+.secretary-menu,.phach-card{background:#fff;border:1px solid var(--theme-border);border-radius:12px;padding:20px;box-shadow:0 2px 6px rgba(0,0,0,.02);min-width:0}
+.menu-title{font-size:14px;font-weight:700;color:var(--theme-primary);margin-bottom:16px}.secretary-menu nav{display:flex;flex-direction:column;gap:8px}
+.secretary-menu a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--theme-border);border-radius:10px;color:#334155;background:var(--theme-surface-soft);text-decoration:none;font-size:13px;line-height:1.5}
+.secretary-menu a span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0;background:#e5e7eb;border-radius:50%;font-size:12px}
+.secretary-menu a.active{background:var(--theme-primary);color:#fff;border-color:var(--theme-primary);font-weight:700}.secretary-menu a.active span{background:rgba(255,255,255,.25)}.secretary-menu a:hover{border-color:var(--theme-primary)}
+.section-title{font-size:16px;color:var(--theme-primary);margin:0 0 16px}.tab,select,textarea,.btn{font-family:inherit}.filters{gap:12px}.field select{background:var(--theme-surface-soft)}.footer{padding:18px 0 0;margin-top:24px}.tabs{overflow-x:auto}.tab{white-space:nowrap}
+@media(max-width:1000px){.secretary-layout{grid-template-columns:240px minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.top-navbar{align-items:flex-start;flex-direction:column;gap:10px}.navbar-brand{font-size:15px}.page-links{padding:12px 16px 0}.secretary-layout{grid-template-columns:minmax(0,1fr);padding:16px}.secretary-menu,.phach-card{padding:16px}.filters{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.actions{flex-wrap:wrap}.modal{max-height:90vh;overflow:auto}}
+/* Secretary workspace: horizontal navigation and blue dashboard. */
+.theme-page-demo_quan_ly_phach .secretary-layout{display:flex;flex-direction:column;max-width:1540px;margin:auto;padding:22px 28px;gap:22px;width:100%}
+.theme-page-demo_quan_ly_phach .secretary-menu{width:100%;background:#fff;border:1px solid var(--theme-border);padding:8px;border-radius:16px}
+.theme-page-demo_quan_ly_phach .menu-title,.phach-legacy-title{display:none}
+.theme-page-demo_quan_ly_phach .secretary-menu nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.theme-page-demo_quan_ly_phach .secretary-menu a{justify-content:center;color:var(--theme-text);background:transparent;border-color:transparent;min-height:52px;font-weight:600}
+.theme-page-demo_quan_ly_phach .secretary-menu a span{color:var(--theme-primary);background:var(--theme-accent-soft)}
+.theme-page-demo_quan_ly_phach .secretary-menu a.active,.theme-page-demo_quan_ly_phach .secretary-menu a:hover{background:var(--theme-primary)!important;color:#fff;border-color:var(--theme-primary)}
+.theme-page-demo_quan_ly_phach .phach-card{width:100%;padding:28px;border-radius:18px}
+.phach-heading{padding-bottom:22px;border-bottom:1px solid var(--theme-border);margin-bottom:22px}
+.phach-eyebrow{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.7px;color:var(--theme-primary);background:var(--theme-accent-soft);padding:4px 10px;border-radius:6px}
+.phach-heading h1{font-size:24px;line-height:1.4;margin:10px 0 6px;color:#16365e}
+.phach-heading p{margin:0;color:var(--theme-muted);font-size:13px}
+.phach-quick-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.phach-quick-actions .btn{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--theme-primary);border-radius:10px;background:var(--theme-primary);color:#fff}
+.phach-quick-actions .btn.secondary{background:#fff;color:var(--theme-primary);border-color:var(--theme-input-border)}
+.phach-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+.phach-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 16px;border:1px solid var(--theme-border);border-radius:12px;background:linear-gradient(120deg,#f0f6ff,#fff);min-width:0}
+.phach-stat span,.phach-stat small{display:block;color:var(--theme-muted);font-size:11px}
+.phach-stat strong{display:block;font-size:25px;line-height:1.4;color:var(--theme-heading);margin:5px 0;overflow-wrap:anywhere}
+.phach-stat strong.phach-status{font-size:17px}
+.phach-stat>i{display:grid;place-items:center;flex-shrink:0;width:40px;height:44px;border-radius:12px;background:var(--theme-accent-soft);color:var(--theme-primary);font-size:21px}
+.phach-stat-success{background:linear-gradient(120deg,#effcf7,#fff);border-color:#d1eee2}
+.phach-stat-success strong,.phach-stat-success>i{color:#087d60}
+.theme-page-demo_quan_ly_phach .filters{padding:18px;background:var(--theme-surface-soft);border:1px solid var(--theme-border);border-radius:12px}
+.theme-page-demo_quan_ly_phach .field select{background:#fff;border-radius:9px;min-height:44px}
+.theme-page-demo_quan_ly_phach .panel{border-radius:12px}
+.theme-page-demo_quan_ly_phach td{height:52px}
+.theme-page-demo_quan_ly_phach .footer{background:transparent;color:var(--theme-muted);padding:18px 0 0}
+.theme-page-demo_quan_ly_phach .ui-detail{margin-top:20px}
+@media(max-width:1100px){.phach-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-page-demo_quan_ly_phach .secretary-menu nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.theme-page-demo_quan_ly_phach .secretary-layout{padding:16px 12px}.theme-page-demo_quan_ly_phach .phach-card{padding:18px 14px}.theme-page-demo_quan_ly_phach .secretary-menu a{font-size:11px;padding:10px 6px;gap:6px;justify-content:flex-start}.phach-heading h1{font-size:21px}.phach-stats{gap:10px}.phach-stat{padding:14px 10px}.phach-stat>i{display:none}.phach-stat strong{font-size:21px}.phach-quick-actions .btn{width:100%;justify-content:center}.theme-page-demo_quan_ly_phach .filters{grid-template-columns:1fr;padding:12px}.theme-page-demo_quan_ly_phach .top-navbar{padding:16px}.theme-page-demo_quan_ly_phach .tabs{gap:0}.theme-page-demo_quan_ly_phach .tab{padding:12px;font-size:12px}}

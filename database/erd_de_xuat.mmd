@@ -1,0 +1,241 @@
+erDiagram
+    %% De xuat dua tren csdl1.docx; khong phai migration CSDL hien tai.
+    %% Gia dinh: moi thi sinh co toi da mot ho so trong mot dot.
+    %% Ket qua xet tuyen luu ban hien hanh, chua luu lich su cac lan chay.
+    TaiKhoan {
+        bigint MaTK PK
+        varchar TenDangNhap UK
+        varchar MatKhauHash
+        varchar VaiTro
+        varchar TrangThai
+    }
+    ThiSinh {
+        bigint MaThiSinh PK
+        bigint MaTK FK,UK
+        bigint MaTruongTHCS FK
+        varchar HoTen
+        date NgaySinh
+        varchar DienThoai
+    }
+    TruongTHCS {
+        bigint MaTruong PK
+        varchar TenTruong
+        varchar DiaChi
+    }
+    TruongTHPT {
+        bigint MaTruong PK
+        varchar TenTruong
+        varchar DiaChi
+        varchar LoaiTruong
+    }
+    CanBo {
+        bigint MaCanBo PK
+        bigint MaTK FK,UK
+        bigint MaTruongTHCS FK
+        varchar HoTen
+        varchar DienThoai
+    }
+    CauHinhKyThi {
+        bigint MaCauHinh PK
+        varchar TenKyThi
+        varchar NamHoc
+        bigint NguoiTao FK
+        bigint NguoiCapNhat FK
+    }
+    MonThi {
+        bigint MaMon PK
+        varchar TenMon
+    }
+    MonThiKyThi {
+        bigint MaCauHinh PK,FK
+        bigint MaMon PK,FK
+        decimal HeSo
+        decimal ThangDiem
+        varchar HinhThucThi
+    }
+    DotTuyenSinh {
+        bigint MaDot PK
+        bigint MaCauHinh FK
+        varchar TenDot
+        smallint SoNguyenVongToiDa
+        datetime NgayBatDau
+        datetime NgayKetThuc
+    }
+    HoSoDangKy {
+        bigint MaHoSo PK
+        bigint MaThiSinh FK
+        bigint MaDot FK
+        varchar SBD
+        varchar TrangThaiHS
+        datetime NgayNop
+        datetime NgayDuyet
+        bigint NguoiDuyet FK
+        varchar LyDoTuChoi
+    }
+    ChiTietTuyenSinh {
+        bigint MaChiTietTS PK
+        bigint MaTruongTHPT FK
+        bigint MaDot FK
+        int SoLuongChiTieu
+        datetime NgayCapNhat
+    }
+    NguyenVong {
+        bigint MaNguyenVong PK
+        bigint MaHoSo FK
+        bigint MaChiTietTS FK
+        smallint ThuTuUuTien
+        datetime NgayCapNhat
+    }
+    DiemChuan {
+        bigint MaDC PK
+        bigint MaChiTietTS FK
+        smallint ThuTuNguyenVong
+        decimal Diem
+        datetime NgayXacLap
+    }
+    KetQuaXetTuyen {
+        bigint MaKetQua PK
+        bigint MaNguyenVong FK,UK
+        bigint MaDC FK
+        decimal DiemXetTuyen
+        varchar TrangThai
+        datetime NgayXetTuyen
+        datetime NgayCongBo
+    }
+    LichThi {
+        bigint MaLichThi PK
+        bigint MaCauHinh FK
+        bigint MaMon FK
+        datetime GioBatDau
+        datetime GioKetThuc
+    }
+    DiaDiemThi {
+        bigint MaDiaDiem PK
+        bigint MaCauHinh FK
+        varchar TenDiaDiem
+        varchar DiaChi
+    }
+    PhongThi {
+        bigint MaPhong PK
+        bigint MaDiaDiem FK
+        varchar TenPhong
+        int SucChua
+    }
+    DuThi {
+        bigint MaDuThi PK
+        bigint MaHoSo FK
+        bigint MaLichThi FK
+        bigint MaPhong FK
+        int SoCho
+        varchar TrangThaiDuThi
+    }
+    PhanCongCoiThi {
+        bigint MaPhanCong PK
+        bigint MaCanBo FK
+        bigint MaPhong FK
+        bigint MaLichThi FK
+        varchar VaiTro
+        datetime ThoiGianPC
+    }
+    TuiBaiThi {
+        bigint MaTui PK
+        bigint MaLichThi FK
+        bigint MaPhong FK
+        varchar SoHieuTui
+        varchar TrangThai
+        datetime ThoiGianKhoa
+    }
+    BaiThi {
+        bigint MaBaiThi PK
+        bigint MaDuThi FK,UK
+        bigint MaTui FK
+        varchar SoPhach
+        decimal DiemChot
+        varchar TrangThai
+    }
+    HoiDongChamThi {
+        bigint MaHoiDong PK
+        bigint MaCauHinh FK
+        varchar TenHoiDong
+    }
+    ThanhVienHoiDong {
+        bigint MaHoiDong PK,FK
+        bigint MaCanBo PK,FK
+        varchar VaiTro
+    }
+    LichChamThi {
+        bigint MaLCT PK
+        bigint MaHoiDong FK
+        datetime GioBatDau
+        datetime GioKetThuc
+    }
+    PhanCongChamThi {
+        bigint MaPhanCong PK
+        bigint MaHoiDong FK
+        bigint MaCanBo FK
+        bigint MaTui FK
+        bigint MaLCT FK
+        smallint LanCham
+        varchar VaiTro
+        datetime NgayPhanCong
+    }
+    KetQuaChamThi {
+        bigint MaKetQua PK
+        bigint MaBaiThi FK
+        bigint MaPhanCong FK
+        decimal Diem
+        datetime ThoiGian
+        varchar TrangThai
+    }
+    NhatKyChamThi {
+        bigint MaNK PK
+        bigint MaBaiThi FK
+        bigint MaCanBo FK
+        decimal DiemCu
+        decimal DiemMoi
+        varchar HanhDong
+        varchar LyDo
+        datetime ThoiGian
+    }
+    TaiKhoan ||--o| ThiSinh : so_huu
+    TaiKhoan ||--o| CanBo : so_huu
+    TruongTHCS ||--o{ ThiSinh : tot_nghiep
+    TruongTHCS o|--o{ CanBo : cong_tac
+    CanBo ||--o{ CauHinhKyThi : tao
+    CauHinhKyThi ||--o{ MonThiKyThi : cau_hinh
+    MonThi ||--o{ MonThiKyThi : ap_dung
+    CauHinhKyThi ||--o{ DotTuyenSinh : gom
+    ThiSinh ||--o{ HoSoDangKy : nop
+    DotTuyenSinh ||--o{ HoSoDangKy : tiep_nhan
+    CanBo o|--o{ HoSoDangKy : duyet
+    DotTuyenSinh ||--o{ ChiTietTuyenSinh : phan_bo
+    TruongTHPT ||--o{ ChiTietTuyenSinh : tuyen_sinh
+    HoSoDangKy ||--o{ NguyenVong : dang_ky
+    ChiTietTuyenSinh ||--o{ NguyenVong : duoc_chon
+    ChiTietTuyenSinh ||--o{ DiemChuan : cong_bo
+    NguyenVong ||--o| KetQuaXetTuyen : co_ket_qua
+    DiemChuan o|--o{ KetQuaXetTuyen : doi_chieu
+    MonThiKyThi ||--o{ LichThi : to_chuc
+    CauHinhKyThi ||--o{ DiaDiemThi : su_dung
+    DiaDiemThi ||--o{ PhongThi : gom
+    HoSoDangKy ||--o{ DuThi : tham_du
+    LichThi ||--o{ DuThi : co
+    PhongThi ||--o{ DuThi : xep_cho
+    CanBo ||--o{ PhanCongCoiThi : duoc_giao
+    PhongThi ||--o{ PhanCongCoiThi : duoc_coi
+    LichThi ||--o{ PhanCongCoiThi : trong_ca
+    PhongThi ||--o{ TuiBaiThi : ban_giao
+    LichThi ||--o{ TuiBaiThi : theo_mon_ca
+    DuThi ||--o| BaiThi : nop_bai
+    TuiBaiThi o|--o{ BaiThi : chua
+    CauHinhKyThi ||--o{ HoiDongChamThi : thanh_lap
+    HoiDongChamThi ||--o{ ThanhVienHoiDong : gom
+    CanBo ||--o{ ThanhVienHoiDong : tham_gia
+    HoiDongChamThi ||--o{ LichChamThi : sap_lich
+    ThanhVienHoiDong ||--o{ PhanCongChamThi : nhan_viec
+    TuiBaiThi ||--o{ PhanCongChamThi : giao_cham
+    LichChamThi ||--o{ PhanCongChamThi : thuc_hien
+    BaiThi ||--o{ KetQuaChamThi : cac_luot_cham
+    PhanCongChamThi ||--o{ KetQuaChamThi : ghi_diem
+    BaiThi ||--o{ NhatKyChamThi : lich_su
+    CanBo ||--o{ NhatKyChamThi : thuc_hien

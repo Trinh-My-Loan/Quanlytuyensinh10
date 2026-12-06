@@ -1,0 +1,198 @@
+/* Shared visual theme for the authenticated candidate area only. */
+.candidate-profile-page {
+    --candidate-primary: #0767e8;
+    --candidate-primary-hover: #0555c4;
+    --candidate-heading: #1455a0;
+    --candidate-text: #27466d;
+    --candidate-muted: #687f9f;
+    --candidate-border: #d8e5f6;
+    --candidate-soft: #edf5ff;
+    --candidate-background: #f2f6fd;
+    --theme-primary: var(--candidate-primary);
+    --theme-primary-hover: var(--candidate-primary-hover);
+    --theme-accent-soft: var(--candidate-soft);
+    --theme-border: var(--candidate-border);
+    --theme-input-border: #c6d9f1;
+    --theme-focus: #87b7ff;
+    background: var(--candidate-background);
+    color: var(--candidate-text);
+    font-family: Arial, sans-serif;
+}
+
+.candidate-profile-page .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--theme-header);
+    box-shadow: 0 2px 10px #123f8518;
+    color: #fff;
+}
+.candidate-profile-page .header-top { min-height: 64px; }
+.candidate-profile-page .brand h2,
+.candidate-profile-page .student,
+.candidate-profile-page .home-user > summary { color: #fff; }
+
+/* Fixed desktop navigation, with independent scrolling for shorter screens. */
+.candidate-profile-page .candidate-menu {
+    position: fixed;
+    top: 64px;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #b5ccec transparent;
+    background: #fff;
+    border: 0;
+    border-right: 1px solid var(--candidate-border);
+    box-shadow: 3px 0 14px #143b7510;
+    color: var(--candidate-heading);
+}
+.candidate-profile-page .candidate-menu > a,
+.candidate-profile-page .candidate-menu button,
+.candidate-profile-page .candidate-menu .candidate-submenu a {
+    color: #244b7c;
+    background: transparent;
+    border-radius: 7px;
+}
+.candidate-profile-page .candidate-menu i { color: var(--candidate-primary); }
+.candidate-profile-page .candidate-menu summary {
+    color: #164d91;
+    background: #edf4ff;
+    border: 1px solid #e2ecfa;
+    border-radius: 8px;
+}
+.candidate-profile-page .candidate-menu details { border-top-color: #e8eef8; }
+.candidate-profile-page .candidate-menu hr { border-top-color: #dce7f5; }
+.candidate-profile-page .candidate-menu a:hover,
+.candidate-profile-page .candidate-menu button:hover,
+.candidate-profile-page .candidate-menu summary:hover {
+    color: #075ac6;
+    background: #edf4ff;
+}
+.candidate-profile-page .candidate-menu > a.active,
+.candidate-profile-page .candidate-menu .candidate-submenu a.active {
+    color: #075ac6;
+    background: #e3efff;
+    border-left-color: var(--candidate-primary);
+    box-shadow: none;
+    font-weight: 600;
+}
+.candidate-profile-page .candidate-menu .active i { color: var(--candidate-primary); }
+.candidate-profile-page .candidate-menu a:focus-visible,
+.candidate-profile-page .candidate-menu button:focus-visible,
+.candidate-profile-page .candidate-menu summary:focus-visible {
+    outline: 2px solid #6fa5ed;
+    outline-offset: -2px;
+}
+
+.candidate-profile-page .candidate-main h1,
+.candidate-profile-page .candidate-main h2,
+.candidate-profile-page .home-dialog-heading h2 {
+    color: var(--candidate-heading);
+}
+.candidate-profile-page .candidate-main h2 > i,
+.candidate-profile-page .candidate-main .page-heading h1 > i,
+.candidate-profile-page .admission-hero > i {
+    color: var(--candidate-primary);
+}
+.candidate-profile-page .profile-card,
+.candidate-profile-page .info-card,
+.candidate-profile-page .home-card,
+.candidate-profile-page .documents-list,
+.candidate-profile-page .profile-tabs,
+.candidate-profile-page .appeal-steps,
+.candidate-profile-page .wish-bottom-actions {
+    border-color: var(--candidate-border);
+    box-shadow: 0 3px 12px #214d8810;
+}
+.candidate-profile-page .home-card {
+    background: linear-gradient(135deg, #fff, #f7faff);
+}
+.candidate-profile-page .profile-tabs a { color: #31598e; }
+.candidate-profile-page .profile-tabs a.current {
+    background: linear-gradient(110deg, #0767e8, #087bef);
+    color: #fff;
+    box-shadow: 0 3px 8px #0867e826;
+}
+.candidate-profile-page .candidate-main .btn-primary,
+.candidate-profile-page .home-guide-action {
+    background: var(--candidate-primary);
+    color: #fff;
+    border-color: var(--candidate-primary);
+}
+.candidate-profile-page .candidate-main .btn-primary:not(:disabled):hover,
+.candidate-profile-page .home-guide-action:hover {
+    background: var(--candidate-primary-hover);
+}
+.candidate-profile-page .candidate-main .btn-light,
+.candidate-profile-page .home-schedule-link {
+    color: #245c9f;
+    background: #eaf3ff;
+    border-color: #d0e1f7;
+}
+.candidate-profile-page .home-utility.faq,
+.candidate-profile-page .home-utility.guide {
+    background: linear-gradient(135deg, #e6f1ff, #dceaff);
+    color: #2363b2;
+    border-color: #d9e7fa;
+}
+.candidate-profile-page .home-utility.guide {
+    background: linear-gradient(135deg, #eef7ff, #deefff);
+}
+.candidate-profile-page .home-utility:hover { border-color: #87b7ef; }
+.candidate-profile-page .home-support,
+.candidate-profile-page .appeal-information,
+.candidate-profile-page .admission-note,
+.candidate-profile-page .education-note,
+.candidate-profile-page .documents-note {
+    background: linear-gradient(135deg, #eef6ff, #e2eeff);
+    border-color: var(--candidate-border);
+}
+.candidate-profile-page .candidate-main table thead th {
+    background: #e9f2ff;
+    color: #234f87;
+    border-color: #d8e5f6;
+}
+.candidate-profile-page .candidate-main table td { border-color: #e1eaf6; }
+.candidate-profile-page .candidate-main input:not([type=hidden]):not([type=radio]):not([type=checkbox]),
+.candidate-profile-page .candidate-main select,
+.candidate-profile-page .candidate-main textarea {
+    border-color: #c9dbf2;
+    accent-color: var(--candidate-primary);
+}
+.candidate-profile-page .candidate-main input:focus-visible,
+.candidate-profile-page .candidate-main select:focus-visible,
+.candidate-profile-page .candidate-main textarea:focus-visible {
+    outline: 2px solid #87b7ff;
+    outline-offset: 2px;
+}
+.candidate-profile-page .home-dialog { border-color: var(--candidate-border); }
+.candidate-profile-page .home-user > div { border-color: var(--candidate-border); }
+.candidate-profile-page .home-user a,
+.candidate-profile-page .home-user button { color: #285b97; }
+
+/* Status badges keep their meaning: pass/accepted, warning and rejection. */
+@media (max-width: 700px) {
+    .candidate-profile-page .candidate-menu {
+        position: static;
+        top: auto;
+        bottom: auto;
+        width: auto;
+        min-height: 0;
+        max-height: 260px;
+        border-right: 0;
+        border-bottom: 1px solid var(--candidate-border);
+    }
+    .candidate-profile-page .header-top { min-height: 64px; }
+}
+@media print {
+    .candidate-profile-page .header,
+    .candidate-profile-page .candidate-menu { display: none; }
+    .candidate-profile-page .candidate-main { margin: 0; }
+}
+
+.candidate-profile-page .home-utility>i{color:var(--candidate-primary)}
+.candidate-profile-page .home-welcome h1{color:var(--candidate-heading)}
+.candidate-profile-page .home-card-heading h2 i{color:var(--candidate-primary)}
+.candidate-profile-page .home-welcome-line{background:var(--candidate-primary)}

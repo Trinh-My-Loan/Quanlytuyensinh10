@@ -1,0 +1,181 @@
+/* Shared blue/white palette for the admissions staff workspace. */
+.theme-page-trangchucanbo,
+.theme-page-xt {
+    --theme-primary: #0767e8;
+    --theme-primary-hover: #0555c4;
+    --theme-border: #d8e5f6;
+    --theme-input-border: #c9dbf2;
+    --theme-accent-soft: #eaf3ff;
+    --theme-surface-soft: #f3f7ff;
+    --theme-focus: #87b7ff;
+    background: #f2f6fd;
+    color: #27466d;
+}
+
+.theme-page-trangchucanbo .staff-sidebar,
+.theme-page-xt .staff-sidebar {
+    background: #fff;
+    color: #244b7c;
+    border-right: 1px solid #d8e5f6;
+    box-shadow: 3px 0 12px #143b750b;
+}
+.theme-page-trangchucanbo .staff-sidebar .sidebar-brand,
+.theme-page-xt .staff-sidebar .sidebar-brand {
+    min-height: 78px;
+    padding: 16px 18px;
+    background: var(--theme-primary);
+    border-bottom: 1px solid #0453c8;
+}
+.theme-page-trangchucanbo .staff-sidebar .sidebar-brand h3,
+.theme-page-xt .staff-sidebar .sidebar-brand h3,
+.theme-page-trangchucanbo .staff-sidebar .logo-icon,
+.theme-page-xt .staff-sidebar .logo-icon { color: #fff; }
+.theme-page-trangchucanbo .staff-sidebar h3 small,
+.theme-page-xt .staff-sidebar h3 small { display: none; }
+.theme-page-trangchucanbo .staff-sidebar .sidebar-menu a,
+.theme-page-xt .staff-sidebar .sidebar-menu a {
+    color: #244b7c;
+    background: transparent;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    border-radius: 7px;
+}
+.theme-page-trangchucanbo .staff-sidebar .sidebar-menu a i,
+.theme-page-xt .staff-sidebar .sidebar-menu a i { color: #0767e8; }
+.theme-page-trangchucanbo .staff-sidebar .nav-group summary,
+.theme-page-xt .staff-sidebar .nav-group summary { color: #173e75; }
+.theme-page-trangchucanbo .staff-sidebar .nav-subheading,
+.theme-page-xt .staff-sidebar .nav-subheading { color: #718aab; }
+.theme-page-trangchucanbo .staff-sidebar .sidebar-menu a:hover,
+.theme-page-xt .staff-sidebar .sidebar-menu a:hover {
+    color: #075ac6;
+    background: #edf4ff;
+}
+.theme-page-trangchucanbo .staff-sidebar .sidebar-menu a.active,
+.theme-page-xt .staff-sidebar .sidebar-menu a.active {
+    color: #075ac6;
+    background: #e3efff;
+    border-left-color: #0767e8;
+}
+.theme-page-trangchucanbo .staff-sidebar .sidebar-footer,
+.theme-page-xt .staff-sidebar .sidebar-footer {
+    background: #fff;
+    border-top-color: #dce7f5;
+}
+.theme-page-trangchucanbo .staff-sidebar .logout-btn,
+.theme-page-xt .staff-sidebar .logout-btn { color: #245b9d; }
+.theme-page-trangchucanbo .staff-sidebar a:focus-visible,
+.theme-page-xt .staff-sidebar a:focus-visible {
+    outline-color: #6fa5ed;
+}
+
+.theme-page-trangchucanbo .main-content > header,
+.theme-page-xt .top-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    min-height: 78px;
+    background: var(--theme-header);
+    border-bottom: 1px solid #0767df;
+    box-shadow: 0 2px 10px #123f8512;
+    color: #fff;
+}
+.theme-page-trangchucanbo .user-info h4,
+.theme-page-trangchucanbo .header-title h2,
+.theme-page-xt .navbar-brand,
+.theme-page-xt .user-badge { color: #fff; }
+.theme-page-trangchucanbo .user-info p,
+.theme-page-trangchucanbo .header-title p { color: #d5e8ff; }
+.theme-page-trangchucanbo .staff-account-actions a,
+.theme-page-trangchucanbo .staff-account-actions button { color: #fff; }
+.theme-page-trangchucanbo .user-avatar { background: #e1eeff; color: #1467cc; }
+.theme-page-trangchucanbo .dashboard-search {
+    background: #fff;
+    border-color: #fff;
+    color: #3682d7;
+}
+.theme-page-trangchucanbo .dashboard-search input { color: #285889; }
+.theme-page-trangchucanbo .dashboard-search input::placeholder { color: #819ab8; }
+.theme-page-trangchucanbo .dashboard-search kbd { color: #819ab8; }
+
+.theme-page-trangchucanbo .pd-heading h1,
+.theme-page-trangchucanbo .sw-heading h1,
+.theme-page-trangchucanbo .periods-heading h1,
+.theme-page-trangchucanbo .panel-heading h3 { color: #143b75; }
+.theme-page-trangchucanbo .pd-heading-copy > i,
+.theme-page-trangchucanbo .panel-heading h3 i { color: #0767e8; }
+.theme-page-trangchucanbo .pd-primary,
+.theme-page-trangchucanbo .ci-add,
+.theme-page-trangchucanbo .period-primary,
+.theme-page-trangchucanbo .sw-primary {
+    background: #0767e8;
+    color: #fff;
+    border-color: #0767e8;
+    box-shadow: 0 2px 5px #0767e820;
+}
+.theme-page-trangchucanbo .pd-primary:not(:disabled):hover,
+.theme-page-trangchucanbo .ci-add:not(:disabled):hover,
+.theme-page-trangchucanbo .period-primary:hover,
+.theme-page-trangchucanbo .sw-primary:hover { background: #0555c4; }
+.theme-page-trangchucanbo .pd-secondary,
+.theme-page-trangchucanbo .pd-export summary,
+.theme-page-trangchucanbo .period-secondary,
+.theme-page-trangchucanbo .sw-secondary {
+    background: #fff;
+    color: #285b98;
+    border-color: #d0e1f7;
+}
+.theme-page-trangchucanbo .pd-filter-card,
+.theme-page-trangchucanbo .pd-groups,
+.theme-page-trangchucanbo .pd-table-card,
+.theme-page-trangchucanbo .pd-detail,
+.theme-page-trangchucanbo .dashboard-panel,
+.theme-page-trangchucanbo .pd-dialog,
+.theme-page-trangchucanbo .ci-dialog {
+    border-color: #d8e5f6;
+    box-shadow: 0 3px 12px #214d880b;
+}
+.theme-page-trangchucanbo .pd-group-tabs button.active,
+.theme-page-trangchucanbo .pd-group-tabs a.active,
+.theme-page-trangchucanbo .pd-pagination .active {
+    background: #0767e8;
+    color: #fff;
+    border-color: #0767e8;
+}
+.theme-page-trangchucanbo .pd-group-link.active,
+.theme-page-trangchucanbo .pd-group-all {
+    background: #e5efff;
+    color: #1a5da9;
+}
+.theme-page-trangchucanbo .profile-dashboard table thead th,
+.theme-page-trangchucanbo .dashboard-table th,
+.theme-page-trangchucanbo .sw-workspace table thead th {
+    background: #eaf3ff;
+    color: #28528c;
+    border-color: #dce7f6;
+}
+.theme-page-trangchucanbo .profile-dashboard input,
+.theme-page-trangchucanbo .profile-dashboard select,
+.theme-page-trangchucanbo .profile-dashboard textarea {
+    border-color: #c9dbf2;
+    accent-color: #0767e8;
+}
+.theme-page-trangchucanbo .welcome-date { background: #0767e8; }
+.theme-page-trangchucanbo .welcome-banner {
+    background: linear-gradient(115deg, #e8f3ff, #cbe2ff);
+    border-color: #d8e7f8;
+}
+
+/* Accepted, pending and rejected badges retain their semantic colors. */
+@media (max-width: 700px) {
+    .theme-page-trangchucanbo .staff-sidebar .sidebar-brand,
+    .theme-page-xt .staff-sidebar .sidebar-brand {
+        min-height: 78px;
+        padding: 18px 10px;
+    }
+    .theme-page-trangchucanbo .staff-sidebar .sidebar-menu a,
+    .theme-page-xt .staff-sidebar .sidebar-menu a { padding: 12px 4px; }
+    .theme-page-trangchucanbo .staff-sidebar .nav-group summary,
+    .theme-page-xt .staff-sidebar .nav-group summary { color: #315b8e; }
+}
+.theme-page-trangchucanbo .profile-dashboard .pd-primary,.theme-page-trangchucanbo .profile-dashboard .ci-add,.theme-page-trangchucanbo .period-primary,.theme-page-trangchucanbo .sw-primary{background:var(--theme-primary);border-color:var(--theme-primary)}.theme-page-trangchucanbo .profile-dashboard .pd-group-tabs a.active{background:var(--theme-primary);color:#fff}.theme-page-trangchucanbo .profile-dashboard .pd-heading-copy>i,.theme-page-trangchucanbo .profile-dashboard h2>i,.theme-page-trangchucanbo .pd-check{color:var(--theme-primary)}.theme-page-trangchucanbo .profile-dashboard .pd-group-link.active,.theme-page-trangchucanbo .profile-dashboard .pd-group-all{background:#e3efff;color:#075ac6}.theme-page-trangchucanbo .profile-dashboard .pd-table thead th{background:#e9f2ff;color:#234f87}

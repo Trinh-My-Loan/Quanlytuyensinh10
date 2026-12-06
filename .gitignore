@@ -1,0 +1,12 @@
+tests/runtime/
+/.security/
+/.ui-preview/
+~$*.docx
+/db.local.php
+/.env
+/.env.*
+!/.env.example
+/database/backups/
+/outputs/
+/*.docx
+*.log

@@ -1,9 +1,11 @@
 <?php
 session_start();
 // Gọi file kết nối db.php (Do file này nằm ở thư mục HTML/ nên phải lùi ra một cấp bằng ../db.php)
-require_once '../db.php';
+require_once dirname(__FILE__).'/../db.php';
+require_once dirname(__FILE__).'/../password_security.php';
 
 $error_message = "";
+$secretary_login=(isset($_GET['required_role'])&&$_GET['required_role']==='thuky')||(isset($_POST['required_role'])&&$_POST['required_role']==='thuky');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = trim($_POST['username']);
@@ -18,25 +20,38 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
             // Kiểm tra tài khoản và mật khẩu
-            if ($user && $password === $user['password']) {
+            if ($user && auth_password_verify($password,$user['password']) && $secretary_login && $user['role']!=='thuky') {
+                $error_message = 'Vui lòng đăng nhập bằng tài khoản có vai trò Thư ký để sử dụng chức năng này.';
+            } elseif ($user && auth_password_verify($password,$user['password'])) {
+                if(in_array($user['role'],array('coithi','chamthi'))){
+                    $active=$conn->prepare("SELECT user_id FROM can_bo_ho_so WHERE user_id=? AND trang_thai='hoat_dong'");
+                    $active->execute(array($user['id']));
+                    if(!$active->fetch(PDO::FETCH_ASSOC)){throw new PDOException('Tài khoản cán bộ chưa hoạt động. Vui lòng liên hệ quản lý.');}
+                }
+                auth_password_upgrade($conn,$user,$password);
+                session_regenerate_id(true);
+                unset($_SESSION['url_id_handles']);
                 $_SESSION['user_id'] = $user['id'];
+                unset($_SESSION['staff_period_id'],$_SESSION['staff_period_owner']);
                 $_SESSION['username'] = $user['username'];
                 $_SESSION['hoten'] = $user['hoten'];
                 $_SESSION['role'] = $user['role'];
 
                 // Điều hướng phân quyền dựa vào role
                 switch ($user['role']) {
+                    case 'coithi': header('Location: trangchucoithi.php'); break;
+                    case 'chamthi': header('Location: trangchuchamthi.php'); break;
                     case 'canbo':
-                        header("Location: trangchucanbo.html");
+                        header("Location: trangchucanbo.php");
                         break;
                     case 'thuky':
-                        header("Location: trangchuthuky.html");
+                        header("Location: trangchuthuky.php");
                         break;
                     case 'thisinh':
-                        header("Location: trangchu.html");
+                        header("Location: index.php");
                         break;
                     case 'admin':
-                        header("Location: xt.html");
+                        header("Location: demo_quan_ly_phach.php");
                         break;
                     default:
                         header("Location: dangnhap.php");
@@ -46,7 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $error_message = "Tên đăng nhập hoặc mật khẩu không chính xác!";
             }
         } catch (PDOException $e) {
-            $error_message = "Lỗi hệ thống: " . $e->getMessage();
+            $error_message = "Không thể đăng nhập lúc này. Vui lòng thử lại.";
+            error_log($e->getMessage());
         }
     }
 }
@@ -61,9 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Đường dẫn CSS liên kết đúng cấu trúc thư mục -->
-    <link rel="stylesheet" href="../CSS/dangnhap.css">
+    <link rel="stylesheet" href="../CSS/dangnhap.css?v=20261130-blue-5">
+<link rel="stylesheet" href="../CSS/theme.css?v=20261203-blue-6">
 </head>
-<body>
+<body class="theme-page-dangnhap">
 
     <div class="login-container">
         <!-- Logo và Tiêu đề -->
@@ -71,8 +88,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <div class="logo-circle">
                 <i class="fa-solid fa-graduation-cap"></i>
             </div>
-            <h2>Đăng Nhập Hệ Thống</h2>
-            <p>Cổng quản lý tuyển sinh lớp 10 THPT</p>
+            <h2><?php echo $secretary_login?'Đăng Nhập Thư Ký':'Đăng Nhập Hệ Thống'; ?></h2>
+            <p><?php echo $secretary_login?'Chức năng này yêu cầu tài khoản có vai trò Thư ký.':'Cổng quản lý tuyển sinh lớp 10 THPT'; ?></p>
         </div>
 
         <!-- Hiển thị thông báo lỗi nếu đăng nhập sai -->
@@ -84,6 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         <!-- Form Đăng nhập: Gửi dữ liệu trực tiếp về chính file này (để trống hoặc điền dangnhap.php) -->
         <form action="" method="POST">
+            <?php if($secretary_login): ?><input type="hidden" name="required_role" value="thuky"><?php endif; ?>
             <!-- Tên đăng nhập / Số CCCD -->
             <div class="form-group">
                 <label class="form-label" for="username">Tên đăng nhập / Số CCCD</label>
@@ -119,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         <!-- Quay về trang chủ -->
         <div class="back-home">
-            <a href="trangchu.html"><i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ tuyển sinh</a>
+            <a href="index.php"><i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ tuyển sinh</a>
         </div>
     </div>
 

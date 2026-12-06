@@ -1,0 +1,13 @@
+{
+  "base": "ql_tuyensinh10.sql",
+  "migrations": [
+    "doidang_phach.sql", "dot_cau_hinh.sql", "quanly_diadiem.sql",
+    "quanly_phongthi.sql", "lich_phancong_chamthi.sql", "phancong_tui_chamthi.sql",
+    "canbo_hoidong.sql", "ho_so_tiep_nhan.sql", "hoso_chua_cap_sbd.sql",
+    "gioitinh_thisinh.sql", "thi_sinh_anh.sql", "don_phuc_khao.sql",
+    "ho_so_tai_lieu.sql", "phong_thi_van_hanh.sql", "dia_diem_thong_tin.sql",
+    "chi_tieu_dashboard.sql", "sbd_lich_su.sql", "truong_thong_tin.sql",
+    "ghep_phach.sql", "xet_tuyen_phe_duyet.sql", "admission_publication.sql",
+    "workflow_time.sql", "integrity_full.sql"
+  ]
+}

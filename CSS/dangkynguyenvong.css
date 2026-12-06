@@ -6,7 +6,7 @@
 
 body {
     font-family: "Plus Jakarta Sans", Arial, sans-serif;
-    background: #f4f7fb;
+    background: var(--theme-surface-soft);
     color: #263449;
     font-size: 14px;
 }
@@ -38,7 +38,7 @@ body {
     display: grid;
     place-items: center;
     color: #ffffff;
-    background: #1769aa;
+    background: var(--theme-primary);
     font-size: 24px;
 }
 
@@ -64,7 +64,7 @@ body {
 
 .navbar {
     min-height: 48px;
-    background: #155b94;
+    background: var(--theme-sidebar);
     display: flex;
     justify-content: center;
     gap: 8px;
@@ -72,7 +72,7 @@ body {
 }
 
 .navbar a {
-    color: #eaf4ff;
+    color: var(--theme-accent-soft);
     text-decoration: none;
     padding: 15px 13px;
     font-size: 12px;
@@ -81,7 +81,7 @@ body {
 
 .navbar a:hover,
 .navbar a.active {
-    background: #0e4778;
+    background: var(--theme-primary);
     color: #ffffff;
 }
 
@@ -167,7 +167,7 @@ body {
 
 .step.done .step-number,
 .step.current .step-number {
-    background: #1769aa;
+    background: var(--theme-primary);
     color: #ffffff;
 }
 
@@ -435,7 +435,7 @@ body {
     display: grid;
     place-items: center;
     color: #ffffff;
-    background: #1769aa;
+    background: var(--theme-primary);
     font-weight: 700;
 }
 
@@ -501,7 +501,7 @@ body {
 }
 
 .btn-primary {
-    background: #1769aa;
+    background: var(--theme-primary);
     color: #ffffff;
 }
 

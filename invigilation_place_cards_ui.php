@@ -1,0 +1,7 @@
+<?php
+$ipc_places=rows('SELECT dd.id,dd.ma_dia_diem,dd.ten_dia_diem,dd.dia_chi,COUNT(DISTINCT p.id) AS rooms,COUNT(DISTINCT pc.user_id) AS people FROM dia_diem_thi dd JOIN dia_diem_dot cfg ON cfg.dia_diem_id=dd.id LEFT JOIN phong_thi p ON p.dia_diem_id=dd.id LEFT JOIN phong_thi_can_bo pc ON pc.phong_id=p.id WHERE cfg.dot_id=? GROUP BY dd.id,dd.ma_dia_diem,dd.ten_dia_diem,dd.dia_chi ORDER BY dd.ten_dia_diem',array($room_dot_id));
+?>
+<?php require dirname(__FILE__).'/invigilation_quick_lookup_ui.php'; ?>
+<section class="location-card"><div class="location-card-top"><h2>Lịch coi thi cán bộ · Chọn địa điểm thi</h2><span><?php echo count($ipc_places); ?> địa điểm</span></div><p class="location-help">Bấm vào một ô địa điểm để xem cán bộ được phân công và buổi coi thi.</p>
+<div class="invig-place-grid"><?php foreach($ipc_places as $p){ ?><a class="invig-place-card" href="<?php echo h(room_link($room_dot_id,$p['id'],'invig_schedule').'&invig_place_view=1'); ?>#invigPlaceSchedule"><span class="invig-place-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span><small><?php echo h($p['ma_dia_diem']); ?></small><strong><?php echo h($p['ten_dia_diem']); ?></strong><p><?php echo h($p['dia_chi']); ?></p><div><span><?php echo $p['rooms']; ?> phòng thi</span><span><?php echo $p['people']; ?> cán bộ</span></div><b>Xem lịch coi thi →</b></a><?php }if(!$ipc_places){ ?><p>Đợt chưa có địa điểm thi được cấu hình.</p><?php } ?></div></section>
+<link rel="stylesheet" href="../CSS/invigilation-cards.css?v=20261203-1">

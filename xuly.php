@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // Kiểm tra tài khoản và mật khẩu
         if ($user && $password === $user['password']) {
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['hoten'] = $user['hoten'];
@@ -27,16 +28,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Điều hướng phân quyền dựa vào role
             switch ($user['role']) {
                 case 'canbo':
-                    header("Location: HTML/trangchucanbo.html");
+                    header("Location: HTML/trangchucanbo.php");
                     break;
                 case 'thuky':
-                    header("Location: HTML/trangchuthuky.html");
+                    header("Location: HTML/trangchuthuky.php");
                     break;
                 case 'thisinh':
-                    header("Location: HTML/trangchu.html");
+                    header("Location: HTML/index.php");
                     break;
                 case 'admin':
-                    header("Location: HTML/xt.html");
+                    header("Location: HTML/demo_quan_ly_phach.php");
                     break;
                 default:
                     header("Location: HTML/dangnhap.php");

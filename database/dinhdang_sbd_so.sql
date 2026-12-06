@@ -1,0 +1,6 @@
+SET NAMES utf8;
+USE ql_tuyensinh10;
+START TRANSACTION;
+UPDATE dia_diem_thi SET ma_dia_diem='DD91' WHERE ma_dia_diem='DD-TEST-PHACH';
+UPDATE ho_so hs JOIN phan_phong pp ON pp.ho_so_id=hs.id JOIN phong_thi p ON p.id=pp.phong_id JOIN dia_diem_thi dd ON dd.id=p.dia_diem_id AND dd.ky_thi_id=hs.ky_thi_id SET hs.so_bao_danh=CONCAT(LPAD(RIGHT(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(dd.ma_dia_diem),'A',''),'B',''),'C',''),'D',''),'E',''),'F',''),'G',''),'H',''),'I',''),'J',''),'K',''),'L',''),'M',''),'N',''),'O',''),'P',''),'Q',''),'R',''),'S',''),'T',''),'U',''),'V',''),'W',''),'X',''),'Y',''),'Z',''),'-',''),'_',''),' ',''),2),2,'0'),REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(UPPER(p.ten_phong),'A',''),'B',''),'C',''),'D',''),'E',''),'F',''),'G',''),'H',''),'I',''),'J',''),'K',''),'L',''),'M',''),'N',''),'O',''),'P',''),'Q',''),'R',''),'S',''),'T',''),'U',''),'V',''),'W',''),'X',''),'Y',''),'Z',''),'-',''),'_',''),' ',''),LPAD(pp.so_ghe,GREATEST(3,LENGTH(pp.so_ghe)),'0'));
+COMMIT;

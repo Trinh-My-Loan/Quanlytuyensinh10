@@ -1,0 +1,3 @@
+<Files "bootstrap.php">
+    Deny from all
+</Files>

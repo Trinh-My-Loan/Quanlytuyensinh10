@@ -1,0 +1,10 @@
+<?php
+session_id('security-fixture');session_start();require dirname(__FILE__).'/../password_security.php';require dirname(__FILE__).'/../secure_urls.php';$checks=0;
+function check_security($ok,$message){global $checks;if(!$ok)throw new Exception($message);$checks++;}
+$hash=auth_password_hash('demo-pass-123');check_security($hash!=='demo-pass-123'&&auth_password_verify('demo-pass-123',$hash),'Hash verification failed');check_security(!auth_password_verify($hash,$hash),'Stored hash can log in as a password');check_security(!auth_password_verify('wrong',$hash),'Wrong password accepted');check_security(auth_password_verify('old',md5('old')),'Legacy MD5 rejected');
+$_SESSION['user_id']=123;$token=secure_id_token('dot_id','9103');check_security(strpos($token,'9103')===false&&secure_id_value('dot_id',$token)==='9103','Opaque ID failed');check_security(secure_id_token('dot_id','9103')===$token,'Stable token changed');
+$blocked=false;try{secure_id_value('profile_id',$token);}catch(Exception $e){$blocked=true;}check_security($blocked,'Wrong field accepted');
+$bad=substr($token,0,-1).(substr($token,-1)==='0'?'1':'0');$blocked=false;try{secure_id_value('dot_id',$bad);}catch(Exception $e){$blocked=true;}check_security($blocked,'Tampered token accepted');
+$_SESSION['user_id']=456;$blocked=false;try{secure_id_value('dot_id',$token);}catch(Exception $e){$blocked=true;}check_security($blocked,'Cross-account token accepted');$_SESSION['user_id']=123;
+$url=secure_url_encode('trangchucanbo.php?panel=sbd&dot_id=9103&sbd_room=p%3A9106');parse_str(parse_url($url,PHP_URL_QUERY),$query);check_security($query['panel']==='sbd'&&secure_id_value('dot_id',$query['dot_id'])==='9103'&&secure_id_value('sbd_room',$query['sbd_room'])==='p:9106','Query round trip failed');check_security(secure_url_encode($url)===$url,'Tokenized URL changed again');check_security(secure_url_encode('https://example.test/?dot_id=9103')==='https://example.test/?dot_id=9103','External link modified');
+echo 'PASS '.$checks." password and URL security checks\n";

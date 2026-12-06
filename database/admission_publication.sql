@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS admission_publication (
+ dot_id INT NOT NULL PRIMARY KEY,
+ opens_at DATETIME NULL,
+ closes_at DATETIME NULL,
+ auto_open TINYINT NOT NULL DEFAULT 0,
+ mode VARCHAR(20) NOT NULL,
+ updated_by INT NOT NULL,
+ updated_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;

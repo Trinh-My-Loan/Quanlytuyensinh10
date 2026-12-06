@@ -1,0 +1,8 @@
+(function(){
+    var location=document.getElementById('pwLocation'),subject=document.getElementById('pwSubject');
+    [location,subject].forEach(function(select){if(select)select.addEventListener('change',function(){select.form.submit();});});
+    var search=document.getElementById('pwSearch'),score=document.getElementById('pwScore'),code=document.getElementById('pwCode');
+    function normalize(value){return value.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');}
+    function filter(){var query=normalize(search.value.trim()),count=0;document.querySelectorAll('.pw-bag').forEach(function(card){var total=+card.dataset.total,marked=+card.dataset.marked,assigned=+card.dataset.assigned;var match=normalize(card.dataset.search).indexOf(query)!==-1;card.hidden=!match||(score.value==='marked'&&marked===0)||(score.value==='unmarked'&&marked>=total)||(code.value==='assigned'&&assigned===0)||(code.value==='missing'&&assigned>=total);if(!card.hidden)count++;});document.getElementById('pwBagCount').textContent='('+count+' túi)';document.getElementById('pwEmpty').hidden=count>0;document.querySelectorAll('.pw-table tbody tr[data-search]').forEach(function(row){var marked=+row.dataset.marked,assigned=+row.dataset.assigned;row.hidden=(query&&normalize(row.dataset.search).indexOf(query)===-1)||(score.value==='marked'&&!marked)||(score.value==='unmarked'&&marked)||(code.value==='assigned'&&!assigned)||(code.value==='missing'&&assigned);});}
+    if(search){search.addEventListener('input',filter);score.addEventListener('change',filter);code.addEventListener('change',filter);filter();}
+})();

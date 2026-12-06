@@ -1,0 +1,25 @@
+{
+  "artifact": "ql_tuyensinh10_full.sql",
+  "sha256": "12f07c84bfbcd00a461b0001e16872c7d8c518f299c69c38a576912db78d58ec",
+  "date": "2026-12-05",
+  "mysql_tested": "5.0.51b-community-nt",
+  "installation": "fresh_database_only_with_fictional_demo_data",
+  "tables": 52,
+  "tables_with_primary_key": 52,
+  "foreign_keys": 94,
+  "storage_engine": "InnoDB",
+  "foreign_key_checks_during_restore": true,
+  "orphan_rows": 0,
+  "export_restore_row_counts_match": true,
+  "php_regression_suites_passed": 24,
+  "php_regression_suites_total": 24,
+  "authenticated_http_pages_passed": 18,
+  "http_roles_tested": ["admin", "thisinh", "thuky"],
+  "existing_application_database_modified": false,
+  "limitations": [
+    "Not an in-place migration of an existing populated database.",
+    "Keeps current PHP table/column names and legacy demo password storage.",
+    "Cross-table business rules and input validation remain in PHP.",
+    "HTTP checks cover login and page rendering; they do not exhaust every browser interaction."
+  ]
+}
