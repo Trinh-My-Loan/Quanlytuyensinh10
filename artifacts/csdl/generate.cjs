@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const base = __dirname;
-const sql = fs.readFileSync(path.join(base, 'schema.sql'), 'utf8');
+const sql = fs.readFileSync(path.join(base, '../../database/ql_tuyensinh10_full.sql'), 'utf8');
 const tables = [];
 const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 for (const m of sql.matchAll(/CREATE TABLE `([^`]+)`\s*\(([\s\S]*?)\) ENGINE/g)) {
@@ -51,5 +51,4 @@ for(const t of tables){const p=positions[t.name];
 svg+='</svg>';
 fs.writeFileSync(path.join(base,'so_do_csdl.svg'),svg);
 fs.writeFileSync(path.join(base,'so_do_csdl.html'),`<!doctype html><meta charset="utf-8"><title>Sơ đồ CSDL</title><style>body{margin:0;background:white}svg{display:block}</style>${svg}`);
-fs.writeFileSync(path.join(base,'schema.sql'),sql);
 console.log(JSON.stringify({tables:tables.length,relationships:edge,width:W,height:H}));

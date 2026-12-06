@@ -10,3 +10,9 @@ tests/runtime/
 /outputs/
 /*.docx
 *.log
+# Keep one canonical installation SQL on Git; legacy SQL stays local.
+/database/*.sql
+!/database/ql_tuyensinh10_full.sql
+/database/full_manifest.json
+/database/actor_accounts_README.txt
+/artifacts/csdl/schema.sql

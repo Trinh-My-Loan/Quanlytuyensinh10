@@ -1,11 +1,10 @@
 # Ứng dụng tuyển sinh lớp 10
 
 **Cài database đầy đủ:** với máy/database mới, import
-`database/ql_tuyensinh10_full.sql` để có toàn bộ 52 bảng và các cấu trúc bổ sung
+`database/ql_tuyensinh10_full.sql` để có toàn bộ 54 bảng và các cấu trúc bổ sung
 cho các chức năng hiện tại. File có dữ liệu demo, dành cho database rỗng;
 không import đè database đang dùng. Xem `database/README.md` để biết cách cài,
-phạm vi schema và bộ kiểm chứng. Các hướng dẫn import SQL rời bên dưới áp dụng
-cho bản cũ hoặc bảo trì từng chức năng.
+phạm vi schema và bộ kiểm chứng. Chỉ có một file SQL chính, không cần import thêm SQL phụ.
 
 **Ảnh định danh do cán bộ quản lý:** thí sinh chỉ xem ảnh, không được tải lên hoặc
 thay ảnh. Trong phần nhập danh sách, cán bộ tải **mẫu CSV có cột ảnh (9 cột)**,
@@ -16,7 +15,7 @@ tối đa 20 MB, tệp ZIP còn phải nằm trong giới hạn upload của PHP
 Hệ thống xem trước và chỉ lưu ảnh khi cán bộ xác nhận nhập database.
 CSV 8 cột và XLSX cũ tiếp tục hoạt động; không có tên ảnh sẽ giữ ảnh hiện có.
 
-Chạy MySQL và Apache trong WAMP, import `database/ql_tuyensinh10.sql` nếu máy chưa có database.
+Chạy MySQL và Apache trong WAMP, import `database/ql_tuyensinh10_full.sql` vào database mới/rỗng.
 Mở `http://localhost/tuyensinh10/Quanlytuyensinh10/HTML/index.php`.
 Các đường dẫn `.html` đã chuyển thành `.php`; mở trang qua web server để PHP hoạt động.
 
@@ -45,7 +44,7 @@ Phòng có thí sinh, cán bộ hoặc túi bài thi được bảo vệ khỏi 
 Nút sửa phòng cho đổi sang Bảo trì khi chưa có thí sinh, giám thị hoặc túi bài thi.
 Phòng bảo trì không được tính vào chỗ còn có thể phân, không được gán giám thị và bị loại khỏi phân phòng tự động.
 Thay đổi trạng thái làm hết hiệu lực phương án phân phòng đã xem trước; cần tạo lại trước khi lưu.
-Database cũ cần chạy `database/phong_thi_van_hanh.sql`; máy local đã được bổ sung bảng.
+Database cài mới đã bao gồm bảng vận hành phòng thi trong file SQL chính.
 
 **Nhập danh sách thí sinh:** mở Hồ sơ thí sinh, chọn đợt, bấm **Thêm hồ sơ bằng Excel**.
 Tải mẫu `.xlsx` (có sheet mã trường THCS, khu vực và hướng dẫn), điền danh sách,
@@ -59,8 +58,7 @@ Hệ thống tạo `users` vai trò thí sinh, liên kết `thi_sinh` và hồ s
 Tên đăng nhập mới là số định danh 12 chữ số. Thí sinh đăng nhập để bổ sung liên hệ và lưu NV1–NV3.
 Nhập lại không tạo trùng, không đổi mật khẩu, thông tin cá nhân hoặc nguyện vọng đã có.
 Danh sách tài khoản được hiển thị sau khi nhập; mật khẩu khởi tạo không hiển thị lại.
-Trước khi triển khai trên database cũ, chạy `database/hoso_chua_cap_sbd.sql` để cho phép nhiều hồ sơ chưa cấp SBD.
-Chạy thêm `database/gioitinh_thisinh.sql` để lưu giới tính; script có thể chạy lại.
+File SQL chính đã hỗ trợ nhiều hồ sơ chưa cấp SBD và lưu giới tính thí sinh.
 SBD được để NULL cho đến khi phân phòng/cấp số, các SBD đã cấp vẫn được giữ nguyên và bảo vệ bằng UNIQUE.
 
 Trang **Hồ sơ thí sinh** có thẻ thống kê, phân nhóm theo trường NV1/khu vực, lọc trạng thái,
@@ -70,7 +68,7 @@ Duyệt tự động kiểm tra tối đa 100 hồ sơ trên trang hiện tại:
 nguyện vọng liên tiếp, không trùng và trường có chỉ tiêu; cán bộ xác nhận đã kiểm tra giấy tờ trước khi duyệt.
 Hồ sơ đã khóa và kỳ thi đã có kết quả công bố được bảo vệ.
 Loại nguyện vọng hiển thị NV1, NV2, NV3 theo thứ tự thực tế trong bảng đăng ký; bộ lọc tìm hồ sơ có nguyện vọng tương ứng.
-Import `database/ho_so_tiep_nhan.sql` khi triển khai database cũ để lưu ngày nộp.
+Bảng tiếp nhận hồ sơ và ngày nộp đã nằm trong file SQL chính.
 Ngày nộp hồ sơ cũ hiển thị “Chưa cập nhật”; cán bộ có thể nhập ngày gốc trong cửa sổ chi tiết.
 Lần nộp nguyện vọng đầu tiên của hồ sơ nháp sẽ ghi nhận ngày nộp, các lần sửa sau không đổi ngày này.
 
@@ -82,8 +80,7 @@ coi thi, chấm thi, lịch phân công. Cập nhật trường công tác, môn
 Giới hạn ca được đặt riêng cho từng cán bộ và tính theo mỗi đợt; lịch cảnh báo trùng ngày/buổi giữa các nhiệm vụ.
 Xóa cán bộ sẽ ẩn khỏi danh sách hoạt động và giữ lịch sử phân công.
 
-Với database cũ, import `database/canbo_hoidong.sql` sau các bảng phòng thi và phân công chấm thi
-(`quanly_diadiem.sql`, `quanly_phongthi.sql`, `lich_phancong_chamthi.sql`, `phancong_tui_chamthi.sql`).
+File SQL chính đã bao gồm cán bộ, hội đồng, phòng thi và phân công chấm thi.
 Máy local hiện tại đã được bổ sung bảng. Excel cán bộ dùng `.xlsx` thật, yêu cầu PHP `zip` và `SimpleXML`;
 tải mẫu ngay tại tab Danh sách cán bộ để tra ID trường/môn và định dạng cột. File nhập tối đa 2 MB/1000 dòng;
 mã đã tồn tại sẽ được cập nhật, một dòng lỗi làm hủy toàn bộ lần nhập. Cán bộ thêm mới là hồ sơ nhân sự;
@@ -107,7 +104,7 @@ Số định danh mẫu của Thùy Trang là `000000000001`.
 1. Đăng nhập `ngocluong` hoặc `myloan`, mở Chỉ tiêu & xét tuyển.
 2. Cấu hình ngày mở/đóng bao gồm hôm nay, chọn Mở nhận hồ sơ rồi lưu.
    Đợt mẫu THPT đã đặt lịch từ 01/10 đến 31/12/2026 để thử đăng ký.
-   Database còn dùng lịch mẫu cũ tháng 4–5 có thể chạy `database/capnhat_dot_dangky.sql`.
+   Thiết lập lại lịch mẫu theo thời gian thử nghiệm trong phần quản lý đợt.
 3. Đăng nhập `thuytrang`, sửa liên hệ và chọn nguyện vọng rồi lưu; tải lại để kiểm tra.
 4. Đăng nhập `ngocluong`, chọn TUI-TOAN-02 để test cấp phách hoặc TUI-VAN-02 để test hủy.
    Phải bấm Lọc/xem danh sách sau khi đổi bộ lọc. Túi đã chấm không cho hủy.
@@ -199,7 +196,7 @@ phải mở lại đợt trước khi đổi điểm hoặc khu vực hồ sơ �
 
 Dữ liệu khu vực ban đầu được tạo từ phường/xã hiện có, điểm mặc định **0** vì chưa có mức điểm cụ thể.
 Cán bộ có thể tạo các nhóm khu vực khác và gán lại trường/hồ sơ theo cách chia thực tế.
-Database đang dùng bản cũ cần import `database/khu_vuc.sql`; file SQL chính đã bao gồm nâng cấp này.
+File SQL chính đã bao gồm cấu trúc khu vực tuyển sinh.
 Chạy lại migration giữ nguyên khu vực/điểm đã cấu hình, chỉ gán các bản ghi chưa có khu vực.
 
 ## Túi mẫu có sẵn phách để nhập điểm
@@ -231,8 +228,8 @@ Nếu file thiếu dòng hoặc để trống điểm, hệ thống báo số b�
 liệt kê các phách thiếu và đánh dấu Chưa nhập điểm trong file.
 Vẫn có thể lưu các bài đã điền; các bài thiếu giữ nguyên dữ liệu trong database.
 
-Nếu database đã có cấu trúc, có thể import riêng `database/dulieu_nhapdiem.sql`.
-File chính `ql_tuyensinh10.sql` cũng có cùng bộ dữ liệu. Import lại giữ nguyên điểm đã nhập.
+Database cài mới sử dụng dữ liệu demo trong `database/ql_tuyensinh10_full.sql`.
+Không import lại bản cài mới lên database đã có dữ liệu.
 # Bước 3: Xét tuyển và lọc NV
 
 Trang `HTML/xt.php?tab=2` có danh sách trường, chọn nhóm, sắp xếp tỷ lệ NV1/chỉ tiêu, chi tiết thí sinh và tổng kết từng NV theo trường. Chỉ tiêu/điểm chuẩn vẫn chỉnh qua phần cấu hình đang có.

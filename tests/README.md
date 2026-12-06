@@ -5,7 +5,7 @@ chạy 108 kiểm tra luồng hiện có. Dùng `QL_DATABASE_NAME=ql_tuyensinh10
 Với server test ở port 8101, `node tests/room_dashboard_browser.mjs` kiểm tra tạo/xóa phòng, bộ lọc,
 xuất CSV, hộp thoại và bố cục desktop/800 px/điện thoại. Dữ liệu thử được dọn sau khi chạy.
 
-Giấy tờ minh chứng: chạy `database/ho_so_tai_lieu.sql` trên database sử dụng.
+Giấy tờ minh chứng đã có cấu trúc trong `database/ql_tuyensinh10_full.sql`; không cần SQL phụ.
 `node tests/candidate_documents.mjs` dùng server test port 8101, database
 `ql_tuyensinh10_integration`, PHP upload limit 5M/post limit 8M và thư mục tạm
 có quyền ghi. Kiểm tra tải theo loại, thay tệp, reset trạng thái, tải xuống,

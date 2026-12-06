@@ -1,8 +1,8 @@
 # Cài đặt database
 
 1. Tạo database mới/rỗng và import `ql_tuyensinh10_full.sql` (cấu trúc cùng dữ liệu demo).
-2. Import `marking_teams.sql` để thêm bảng tổ chấm điểm.
-3. Import `actor_accounts.sql` để cập nhật vai trò và tài khoản demo coi thi/chấm thi.
+2. Không cần import SQL phụ: bảng tổ chấm điểm, phân địa điểm thí sinh và vai trò
+   coi thi/chấm thi đã được tích hợp trong file chính.
 
 Đọc `README.md` trong thư mục này để biết giới hạn của bản SQL đầy đủ. Không import
 bản cài mới vào database đang có dữ liệu. Các bản sao dữ liệu vận hành trong

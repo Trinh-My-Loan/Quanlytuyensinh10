@@ -1,5 +1,0 @@
-CREATE TABLE IF NOT EXISTS phong_thi_van_hanh (
- phong_id INT NOT NULL PRIMARY KEY,
- trang_thai VARCHAR(20) NOT NULL DEFAULT 'ready',
- FOREIGN KEY (phong_id) REFERENCES phong_thi(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
