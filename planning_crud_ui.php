@@ -17,7 +17,11 @@ function planning_item_actions($subject,$room=0,$user=0){
 }}
 $planning_base=room_link($room_dot_id,$room_place_id,$room_mode,$room_current?$room_current['id']:0).($planning_target?'&planning_subject='.$planning_target:'').($planning_user?'&planning_user='.$planning_user:'');
 ?>
-<div class="planning-crud-toolbar"><span><?php echo $planning_op==='edit'?'Đang chỉnh sửa':($planning_op==='delete'?'Xác nhận xóa':'Đang xem'); ?> · <?php echo h($planning_kind_titles[$planning_resource]); ?></span><div><a class="period-secondary" href="<?php echo h($planning_base.'&planning_op=view'); ?>"><i class="fa-regular fa-eye"></i> Xem</a><a class="period-secondary" href="<?php echo h($planning_base.'&planning_op=edit'); ?>"><i class="fa-regular fa-pen-to-square"></i> Sửa</a><a class="period-secondary planning-delete-link" href="<?php echo h($planning_base.'&planning_op=delete'); ?>"><i class="fa-regular fa-trash-can"></i> Xóa</a></div></div>
+<?php
+$planning_locked=$room_mode==='schedule'&&empty($room_basic);
+$planning_status_text=$planning_locked?'Đang xem (đã khóa chỉnh sửa)':($planning_op==='edit'?'Đang chỉnh sửa':($planning_op==='delete'?'Xác nhận xóa':'Đang xem'));
+?>
+<div class="planning-crud-toolbar"><span><?php echo $planning_status_text; ?> · <?php echo h($planning_kind_titles[$planning_resource]); ?></span><div><a class="period-secondary" href="<?php echo h($planning_base.'&planning_op=view'); ?>"><i class="fa-regular fa-eye"></i> Xem</a><?php if(!$planning_locked): ?><a class="period-secondary" href="<?php echo h($planning_base.'&planning_op=edit'); ?>"><i class="fa-regular fa-pen-to-square"></i> Sửa</a><a class="period-secondary planning-delete-link" href="<?php echo h($planning_base.'&planning_op=delete'); ?>"><i class="fa-regular fa-trash-can"></i> Xóa</a><?php endif; ?></div></div>
 <?php if($planning_op==='delete'):
 $planning_subject_name='';foreach($room_ctx['subjects'] as $subject)if($subject['mon_id']==$planning_target)$planning_subject_name=$subject['ten_mon'];
 $planning_delete_room=$room_current;

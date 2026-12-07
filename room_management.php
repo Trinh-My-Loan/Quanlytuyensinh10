@@ -137,9 +137,24 @@ function room_schedule_context($dot_id,$write=false){
     if($write){need($period['trang_thai']==='mo'&&!in_array($period['exam_status'],array('dang_thi','cham_thi','hoan_tat')),'Chỉ được sắp lịch khi đợt đang mở và kỳ thi chưa diễn ra.');need(count($subjects)>0,'Đợt tuyển sinh chưa thiết lập môn thi.');}
     return array('period'=>$period,'settings'=>$settings,'subjects'=>$subjects,'schools'=>array(),'place'=>array('id'=>0,'dot_id'=>$period['id']));
 }
+function room_schedule_invig_conflict_message($dot_id){
+    $assigned=rows('SELECT d.ten_dia_diem,p.id AS phong_id,p.ten_phong,b.ma_phong,m.ten_mon,u.hoten,cb.vai_tro FROM phong_thi_can_bo cb JOIN phong_thi p ON p.id=cb.phong_id LEFT JOIN phong_thi_bo_sung b ON b.phong_id=p.id JOIN dia_diem_thi d ON d.id=p.dia_diem_id JOIN dia_diem_dot dd ON dd.dia_diem_id=d.id JOIN mon_thi m ON m.id=cb.mon_id JOIN users u ON u.id=cb.user_id WHERE dd.dot_id=? ORDER BY d.ten_dia_diem,p.id,cb.mon_id,cb.vai_tro',array($dot_id));
+    if(!$assigned)return '';
+    $groups=array();
+    foreach($assigned as $row){
+        $key=$row['phong_id'].'-'.$row['ten_mon'];
+        if(!isset($groups[$key]))$groups[$key]=array('label'=>$row['ten_dia_diem'].' · '.room_code(array('id'=>$row['phong_id'],'ma_phong'=>$row['ma_phong'])).' ('.$row['ten_phong'].') · Môn '.$row['ten_mon'],'staff'=>array());
+        $groups[$key]['staff'][]=$row['hoten'].' ('.($row['vai_tro']==='chinh'?'Giám thị chính':'Dự phòng').')';
+    }
+    $items=array();
+    foreach(array_slice(array_values($groups),0,5) as $group)$items[]=$group['label'].': '.implode(', ',$group['staff']);
+    $extra=count($groups)>5?' … và '.(count($groups)-5).' phòng/môn khác':'';
+    return 'Gỡ phân công cán bộ coi thi của đợt trước khi thay đổi lịch thi để tránh trùng buổi. Hiện còn '.count($assigned).' lượt phân công tại '.count($groups).' phòng/môn: '.implode('; ',$items).$extra.'. Vào mục "Cán bộ & Phân công → Phân công coi thi" để gỡ.';
+}
 function room_schedule_save(){
     $ctx=room_schedule_context(value('room_dot_id'),true);$settings=$ctx['settings'];
-    need(!one('SELECT cb.phong_id FROM phong_thi_can_bo cb JOIN phong_thi p ON p.id=cb.phong_id JOIN dia_diem_dot dd ON dd.dia_diem_id=p.dia_diem_id WHERE dd.dot_id=? LIMIT 1',array($ctx['period']['id'])),'Gỡ phân công cán bộ của đợt trước khi thay đổi lịch thi để tránh trùng buổi.');
+    $conflict=room_schedule_invig_conflict_message($ctx['period']['id']);
+    need($conflict==='',$conflict);
     $input=isset($_POST['subject_schedule'])&&is_array($_POST['subject_schedule'])?$_POST['subject_schedule']:array();$schedule=array();$seen=array();
     foreach($ctx['subjects'] as $subject){$id=$subject['mon_id'];need(isset($input[$id])&&is_array($input[$id]),'Thiếu lịch thi môn '.$subject['ten_mon'].'.');$row=$input[$id];need(isset($row['date'],$row['session']),'Lịch thi không hợp lệ.');period_valid_date($row['date'],'Ngày thi');need(in_array($row['session'],array('sang','chieu')),'Buổi thi không hợp lệ.');$slot=$row['date'].' '.$row['session'];need(!isset($seen[$slot]),'Hai môn thi không được xếp cùng một buổi.');$seen[$slot]=true;$schedule[]=array_merge(array('subject'=>(int)$id,'date'=>$row['date'],'session'=>$row['session']),room_slot_hours($row));}
     $settings['schedule']=$schedule;run_sql('INSERT INTO dot_cau_hinh (dot_id,cau_hinh) VALUES (?,?) ON DUPLICATE KEY UPDATE cau_hinh=VALUES(cau_hinh)',array($ctx['period']['id'],json_encode($settings)));return $ctx;

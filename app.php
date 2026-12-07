@@ -4,12 +4,16 @@ if (session_id() === '') session_start();
 require_once dirname(__FILE__).'/password_security.php';
 require_once dirname(__FILE__).'/secure_urls.php';
 secure_urls_bootstrap();
+require_once dirname(__FILE__).'/portal_footer.php';
+portal_footer_bootstrap();
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 require_once dirname(__FILE__) . '/db.php';
+require_once dirname(__FILE__).'/marking_council.php';
+require_once dirname(__FILE__).'/marking_council_appeals.php';
 require_once dirname(__FILE__) . '/periods_config.php';
 require_once dirname(__FILE__).'/candidate_schools.php';
 if (getenv('QL_DATABASE_NAME') === 'ql_tuyensinh10_integration') header('X-Test-Database: ql_tuyensinh10_integration');
@@ -79,14 +83,20 @@ function score_save($exam, $score, $note, $source = 'thu_cong') {
     score_validate($exam,$score);
     run_sql('INSERT INTO diem_thi (bai_thi_id,diem,nguoi_nhap,nguon,ghi_chu,cap_nhat_luc) VALUES (?,?,?,?,?,NOW()) ON DUPLICATE KEY UPDATE diem=VALUES(diem),nguoi_nhap=VALUES(nguoi_nhap),nguon=VALUES(nguon),ghi_chu=VALUES(ghi_chu),cap_nhat_luc=NOW()',array($exam['id'],$score,$account['id'],$source,$note));
     run_sql('UPDATE tui_bai_thi SET trang_thai=\'dang_cham\' WHERE id=?',array($exam['tui_id']));
+    marking_council_invalidate_score($exam['id']);
     invalidate_admission($exam['ky_thi_id']);
 }
 
+require_once dirname(__FILE__).'/admission_priority.php';
 require_once dirname(__FILE__).'/xettuyen_data.php';
 require_once dirname(__FILE__).'/phach.php';
 $page = basename($_SERVER['SCRIPT_NAME'], '.php');
 $public = $page === 'index';
 $account = isset($_SESSION['user_id']) ? one('SELECT id,username,hoten,role FROM users WHERE id=?',array($_SESSION['user_id'])) : false;
+$council_actor=$account&&marking_council_account($account['id']);
+if($council_actor&&in_array($page,array('trangchuthuky','nhapdiem','demo_quan_ly_phach'))){$council_query=$_GET;if($page==='demo_quan_ly_phach')$council_query['tab']=2;if($page==='nhapdiem')$council_query['tab']=3;header('Location: hoidongchamthi.php'.($council_query?'?'.http_build_query($council_query):''));exit;}
+if($account&&$account['role']==='thuky'&&!$council_actor&&$page==='demo_quan_ly_phach'){header('Location: trangchuthuky.php');exit;}
+if($page==='hoidongchamthi'&&$account&&!$council_actor){header('HTTP/1.1 403 Forbidden');exit('Tài khoản không có quyền Hội đồng chấm thi.');}
 if($page==='trangchuthuky'&&(!$account||$account['role']!=='thuky')){
     header('Location: dangnhap.php?required_role=thuky');exit;
 }
@@ -119,7 +129,16 @@ if($page==='trangchucanbo'&&isset($_GET['council_download'])){header('HTTP/1.1 4
 try{sp_bootstrap();}catch(Exception $context_error){if(PHP_SAPI==='cli')throw $context_error;$_SESSION['notice']=$context_error->getMessage();header('Location: trangchucanbo.php');exit;}
 if($page==='trangchucanbo'&&isset($_GET['panel'])&&in_array($_GET['panel'],array('diadiem','sbd','phong'))){require_once dirname(__FILE__).'/location_roster.php';lr_schema();}
 if($page==='trangchucanbo'&&isset($_GET['panel'])&&$_GET['panel']==='thoigian'){require_once dirname(__FILE__).'/workflow_time.php';wt_schema();}
-if($page==='trangchuthuky'){require_once dirname(__FILE__).'/marking_matching.php';mm_schema();}
+if(in_array($page,array('trangchuthuky','hoidongchamthi'))){require_once dirname(__FILE__).'/marking_matching.php';mm_schema();}
+if(in_array($page,array('trangchuthuky','hoidongchamthi'))){
+    require_once dirname(__FILE__).'/secretary_workflow.php';
+    secretary_workflow_bootstrap();
+    if($page==='hoidongchamthi'&&isset($_GET['appeal_count'])){header('Content-Type: application/json; charset=UTF-8');echo json_encode(array('pending'=>council_appeal_pending_count(),'revision'=>council_appeal_revision()));exit;}
+    if(isset($_GET['secretary_download'])&&$_GET['secretary_download']==='scores_excel'){
+        try{require_once dirname(__FILE__).'/secretary_score_excel.php';secretary_download_score_excel();}
+        catch(Exception $download_error){header('HTTP/1.1 400 Bad Request');echo h($download_error->getMessage());exit;}
+    }
+}
 if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = sha1(uniqid(mt_rand(),true));
 $notice = isset($_SESSION['notice']) ? $_SESSION['notice'] : ''; unset($_SESSION['notice']);
 $error = '';
@@ -160,6 +179,7 @@ if (isset($_GET['download']) && $_GET['download']==='scores') {
     if (!allowed($markers)) { header('HTTP/1.1 403 Forbidden'); exit('Không có quyền tải file điểm.'); }
     $bag=one('SELECT * FROM tui_bai_thi WHERE id=?',array(isset($_GET['tui'])?$_GET['tui']:0));
     if (!$bag) { header('HTTP/1.1 404 Not Found'); exit('Chọn túi bài thi trước khi tải.'); }
+    if(in_array($page,array('trangchuthuky','hoidongchamthi'))){try{secretary_bag($bag['id']);}catch(Exception $e){header('HTTP/1.1 403 Forbidden');exit(h($e->getMessage()));}}
     $export_rows=rows('SELECT b.so_phach,d.diem FROM bai_thi b LEFT JOIN diem_thi d ON d.bai_thi_id=b.id WHERE b.tui_id=? AND b.vang_thi=0 AND b.trang_thai_phach=\'da_cap\' AND b.so_phach IS NOT NULL ORDER BY b.id',array($bag['id']));
     if (!$export_rows) { header('HTTP/1.1 409 Conflict'); exit('Túi chưa có bài thi được cấp phách. Vui lòng cấp phách hoặc chọn túi TUI-DEMO theo môn để nhập điểm.'); }
     header('Content-Type: text/csv; charset=UTF-8');
@@ -174,6 +194,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     try {
         need($account && isset($_POST['csrf']) && $_POST['csrf']===$_SESSION['csrf'], 'Phiên thao tác không hợp lệ. Hãy tải lại trang.');
         $action = value('action');
+        if(in_array($page,array('trangchuthuky','hoidongchamthi')))secretary_action_scope($action);
         if($action===''&&$page==='trangchucanbo'&&value('location_operation')==='location_save')$action='location_save';
         need(!in_array($action,array('council_save','council_member','council_remove')),'Chức năng Hội đồng tuyển sinh đã được gỡ bỏ.');
         sp_assert_scope($action);
@@ -181,9 +202,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $transaction_open=false;
         // Session-only admission previews do not write database records.
         if(!in_array($action,array('admission_preview','admission_preview_reset'))){$conn->beginTransaction();$transaction_open=true;}
-        if($action==='publication_save'){pub_action();
+        if(in_array($action,array('priority_rule_save','priority_profile_save'))){admission_priority_action($action);
+        } elseif($action==='publication_save'){pub_action();
         } elseif($action==='workflow_time_save'){need($page==='trangchucanbo'&&isset($_GET['panel'])&&$_GET['panel']==='thoigian','Trang thao tác không hợp lệ.');wt_save();
-        } elseif($action==='marking_match'){need($page==='trangchuthuky','Trang thao tác không hợp lệ.');mm_match();
+        } elseif($action==='marking_match'){need(in_array($page,array('trangchuthuky','hoidongchamthi')),'Trang thao tác không hợp lệ.');mm_match();
+        } elseif($action==='council_review'){need($page==='hoidongchamthi','Trang thao tác không hợp lệ.');marking_council_review();
+        } elseif($action==='council_appeal'){need($page==='hoidongchamthi','Trang thao tác không hợp lệ.');council_appeal_save();
+        } elseif($action==='council_candidate_scores'){need($page==='hoidongchamthi','Trang thao tác không hợp lệ.');require_once dirname(__FILE__).'/marking_council_candidates.php';mc_candidate_save_scores();
         } elseif(in_array($action,array('room_seat_swap','room_seat_auto'))){
             require_once dirname(__FILE__).'/room_seating.php';$seating_result=ss_action($action);
         } elseif(in_array($action,array('candidate_import_preview','candidate_import_confirm','candidate_import_cancel'))){
@@ -295,6 +320,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $_SESSION['notice']='Đã lưu thông tin liên hệ và nguyện vọng.';
         } elseif ($action==='issue' || $action==='cancel') {
             need(allowed($markers), 'Không có quyền quản lý phách.');
+            if($account['role']==='thuky')need(marking_council_account($account['id']),'Chức năng quản lý phách thuộc Hội đồng chấm thi.');
             // Khóa chung vì các kỳ thi/túi có thể dùng chung hai số đầu.
             one('SELECT id FROM ky_thi ORDER BY id LIMIT 1 FOR UPDATE');
             $bag0=one('SELECT dd.ky_thi_id FROM tui_bai_thi t JOIN phong_thi p ON p.id=t.phong_id JOIN dia_diem_thi dd ON dd.id=p.dia_diem_id WHERE t.id=?',array(value('tui_id')));
@@ -321,8 +347,13 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             need($count>0,'Không có bài thi đủ điều kiện thao tác.');
             run_sql('UPDATE tui_bai_thi SET trang_thai=? WHERE id=?',array($action==='issue'?'da_cap':'da_huy',$bag['id']));
             $_SESSION['notice']='Đã '.($action==='issue'?'cấp':'hủy').' phách cho '.$count.' bài thi.';
+        } elseif ($action==='secretary_create_bag') {
+            require_once dirname(__FILE__).'/secretary_workflow.php';
+            secretary_create_bag();
+            $_SESSION['notice']='Đã thêm túi bài thi và danh sách bài của phòng.';
         } elseif ($action==='import_scores') {
             need(allowed($markers),'Không có quyền nhập điểm.');
+            if(in_array($page,array('trangchuthuky','hoidongchamthi'))){require_once dirname(__FILE__).'/secretary_score_excel.php';secretary_prepare_score_upload();}
             unset($_SESSION['pending_import'],$_SESSION['import_preview']);
             need(isset($_FILES['csv']) && $_FILES['csv']['error']===UPLOAD_ERR_OK && $_FILES['csv']['size']<=2097152,'Chọn file CSV không quá 2 MB.');
             need(strtolower(pathinfo($_FILES['csv']['name'],PATHINFO_EXTENSION))==='csv','Chỉ nhận file CSV UTF-8 xuất từ Excel.');
@@ -361,6 +392,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 $import_preview_rows[]=array('Môn thi'=>$bag['ten_mon'],'Túi bài thi'=>$bag['ma_tui'],'Số phách'=>$item['so_phach'],'Điểm được nhập'=>$has_score?$file_scores[$item['so_phach']]:null,'Trạng thái'=>$has_score?'Có điểm trong file':'Chưa nhập điểm trong file');
             }
             $pending_to_store=array('user_id'=>$account['id'],'page'=>$page,'bag_id'=>$bag['id'],'ky_thi_id'=>$bag['ky_thi_id'],'rows'=>$import_preview_rows,'entries'=>$checked_entries,'file'=>basename($_FILES['csv']['name']),'time'=>date('d/m/Y H:i:s'),'token'=>sha1(uniqid(mt_rand(),true)),'stage'=>'checked');
+            if(in_array($page,array('trangchuthuky','hoidongchamthi'))&&isset($GLOBALS['secretary_upload_original_name']))$pending_to_store['file']=$GLOBALS['secretary_upload_original_name'];
             $pending_to_store['filled']=$count;$pending_to_store['total']=count($expected);$pending_to_store['missing']=$missing;
             $_SESSION['notice']='Đã kiểm tra '.$count.'/'.count($expected).' bài có điểm trong file. Chưa lưu vào database.'.($missing?' Còn thiếu '.count($missing).' bài, xem chi tiết bên dưới.':' Nhấn Lưu điểm vào túi để hoàn tất.');
         } elseif ($action==='save_import_scores') {
@@ -544,7 +576,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $upload_bag=isset($pending_to_store)?$pending_to_store:$pending;
             $redirect_query=array();if(!empty($_SERVER['QUERY_STRING']))parse_str($_SERVER['QUERY_STRING'],$redirect_query);
             $redirect_query['tui']=$upload_bag['bag_id'];$redirect_query['ky_thi']=$upload_bag['ky_thi_id'];
-            if($page==='trangchuthuky')$redirect_query['tab']=1;
+            if(in_array($page,array('trangchuthuky','hoidongchamthi'))){$redirect_query['tab']=3;$redirect_query['dot_id']=$_GET['dot_id'];}
             header('Location: '.$_SERVER['SCRIPT_NAME'].'?'.http_build_query($redirect_query));exit;
         }
         header('Location: '.$_SERVER['SCRIPT_NAME'].(!empty($_SERVER['QUERY_STRING'])?'?'.$_SERVER['QUERY_STRING']:'')); exit;

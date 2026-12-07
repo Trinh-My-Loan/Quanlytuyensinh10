@@ -32,6 +32,8 @@ function pr_delete_profiles(){
     foreach($ids as $id){$profile=one('SELECT * FROM ho_so WHERE id=? FOR UPDATE',array($id));need($profile,'Hồ sơ không còn tồn tại.');$reason=pr_delete_reason($profile,$period);need($reason==='','HS'.$id.': '.$reason);}
     foreach(array('ho_so_tai_lieu','ho_so_tiep_nhan','sbd_lich_su','phan_phong','nguyen_vong') as $table)run_sql('DELETE FROM '.$table.' WHERE ho_so_id IN ('.$marks.')',$ids);
     if(one("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='dia_diem_thi_sinh'"))run_sql('DELETE FROM dia_diem_thi_sinh WHERE ho_so_id IN ('.$marks.')',$ids);
+    if(admission_priority_ready())run_sql('DELETE FROM admission_profile_priority WHERE ho_so_id IN ('.$marks.')',$ids);
+    if(admission_priority_ready())run_sql('DELETE FROM admission_profile_priority WHERE ho_so_id IN ('.$marks.')',$ids);
     $deleted=run_sql('DELETE FROM ho_so WHERE id IN ('.$marks.')',$ids);need($deleted->rowCount()===count($ids),'Số hồ sơ đã thay đổi. Vui lòng thử lại.');
     return count($ids);
 }

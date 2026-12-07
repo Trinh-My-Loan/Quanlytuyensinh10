@@ -59,7 +59,7 @@ function candidate_action($action){
     need($reason_length!==false&&$reason_length>=1&&$reason_length<=200,'Nhập lý do phúc khảo từ 1 đến 200 ký tự.');
     need(value('appeal_confirmed')==='1','Vui lòng kiểm tra và xác nhận thông tin phúc khảo trước khi gửi.');
     need(!one('SELECT id FROM don_phuc_khao WHERE bai_thi_id=?',array($exam['id'])),'Bạn đã đăng ký phúc khảo môn này.');
-    run_sql('INSERT INTO don_phuc_khao (ho_so_id,bai_thi_id,ly_do) VALUES (?,?,?)',array($hs['id'],$exam['id'],value('ly_do')));
+    run_sql('INSERT INTO don_phuc_khao (ho_so_id,bai_thi_id,ly_do,dot_id) VALUES (?,?,?,?)',array($hs['id'],$exam['id'],value('ly_do'),$appeal_dot['id']));
     $_SESSION['candidate_appeal_success']=array('ho_so_id'=>(int)$hs['id']);
     $_SESSION['notice']='Đã gửi đơn phúc khảo. Vui lòng theo dõi trạng thái xử lý.';
 }

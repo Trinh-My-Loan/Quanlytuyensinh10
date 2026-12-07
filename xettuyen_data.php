@@ -19,7 +19,7 @@ function admission_source($ky_id,$dot_id){
     }
     $profiles=rows('SELECT hs.id,hs.so_bao_danh,hs.trang_thai,hs.diem_uu_tien,hs.khu_vuc_id,kv.ten_khu_vuc,COALESCE(kv.diem_uu_tien,0) AS diem_khu_vuc,ts.ho_ten FROM ho_so hs JOIN thi_sinh ts ON ts.id=hs.thi_sinh_id LEFT JOIN khu_vuc kv ON kv.id=hs.khu_vuc_id WHERE hs.ky_thi_id=? ORDER BY hs.id',array($ky_id));
     $by_id=array();
-    foreach($profiles as $p){$p['scores']=array();$p['nv']=array();$p['tong']=null;$p['eligible']=false;$p['reason']='';$by_id[$p['id']]=$p;}
+    foreach($profiles as $p){$p['diem_uu_tien']=0;$p['scores']=array();$p['nv']=array();$p['tong']=null;$p['eligible']=false;$p['reason']='';$by_id[$p['id']]=$p;}
     $exams=rows('SELECT hs.id AS ho_so_id,km.mon_id,km.he_so,b.vang_thi,d.diem FROM ho_so hs JOIN ky_thi_mon km ON km.ky_thi_id=hs.ky_thi_id LEFT JOIN bai_thi b ON b.ho_so_id=hs.id AND b.mon_id=km.mon_id LEFT JOIN diem_thi d ON d.bai_thi_id=b.id WHERE hs.ky_thi_id=?',array($ky_id));
     foreach($exams as $e)$by_id[$e['ho_so_id']]['scores'][$e['mon_id']]=$e;
     $wishes=rows('SELECT nv.ho_so_id,nv.thu_tu,nv.truong_id,t.ten_truong,t.cap_hoc,ct.so_luong FROM nguyen_vong nv JOIN ho_so hs ON hs.id=nv.ho_so_id JOIN truong t ON t.id=nv.truong_id LEFT JOIN chi_tieu ct ON ct.dot_id=nv.dot_id AND ct.truong_id=nv.truong_id WHERE nv.dot_id=? AND hs.ky_thi_id=? ORDER BY nv.thu_tu',array($dot_id,$ky_id));

@@ -7,7 +7,8 @@ function mt_save(){
  global $staff;need(allowed($staff),'Không có quyền phân công chấm thi.');
  $ctx=marking_context(value('room_dot_id'),value('room_place_id'),true);$subject=value('subject_id');
  $users=isset($_POST['marker_ids'])&&is_array($_POST['marker_ids'])?$_POST['marker_ids']:array();
- need(count($users)===8&&count(array_unique($users))===8,'Mỗi tổ chấm phải có đúng 8 giáo viên khác nhau.');
+ foreach($users as $uid)need(is_scalar($uid)&&ctype_digit((string)$uid),'Cán bộ không hợp lệ.');
+ need(count($users)===8&&count(array_unique(array_map('intval',$users)))===8,'Mỗi tổ chấm phải có đúng 8 giáo viên khác nhau.');
  $team=value('ten_to');need(preg_match('/^.{1,100}$/us',$team),'Tên tổ chấm không hợp lệ.');
  $binding=one('SELECT * FROM cham_thi_to_diem WHERE dot_id=? AND mon_id=? AND ten_to=? FOR UPDATE',array($ctx['period']['id'],$subject,$team));
  need(!$binding||$binding['dia_diem_id']==$ctx['place']['id'],'Tổ chấm đã được gắn với địa điểm khác.');

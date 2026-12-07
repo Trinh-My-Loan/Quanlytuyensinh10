@@ -3,6 +3,7 @@ session_start();
 // Gọi file kết nối db.php (Do file này nằm ở thư mục HTML/ nên phải lùi ra một cấp bằng ../db.php)
 require_once dirname(__FILE__).'/../db.php';
 require_once dirname(__FILE__).'/../password_security.php';
+require_once dirname(__FILE__).'/../marking_council.php';
 
 $error_message = "";
 $secretary_login=(isset($_GET['required_role'])&&$_GET['required_role']==='thuky')||(isset($_POST['required_role'])&&$_POST['required_role']==='thuky');
@@ -45,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         header("Location: trangchucanbo.php");
                         break;
                     case 'thuky':
-                        header("Location: trangchuthuky.php");
+                        header('Location: '.(marking_council_account($user['id'])?'hoidongchamthi.php':'trangchuthuky.php'));
                         break;
                     case 'thisinh':
                         header("Location: index.php");
@@ -77,8 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Đường dẫn CSS liên kết đúng cấu trúc thư mục -->
-    <link rel="stylesheet" href="../CSS/dangnhap.css?v=20261130-blue-5">
-<link rel="stylesheet" href="../CSS/theme.css?v=20261203-blue-6">
+    <link rel="stylesheet" href="../CSS/dangnhap.css?v=20261207-ui">
+<link rel="stylesheet" href="../CSS/theme.css?v=20261207-ui">
 </head>
 <body class="theme-page-dangnhap">
 

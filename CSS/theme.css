@@ -1,4 +1,4 @@
-﻿/* Shared palette for all admission pages. Load after page-specific styles. */
+/* Shared palette for all admission pages. Load after page-specific styles. */
 /* Center dialogs independently of page margin resets and document scrolling. */
 html body dialog{position:fixed!important;inset:0!important;margin:auto!important;transform:none!important;box-sizing:border-box;max-width:calc(100vw - 32px)!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto;overscroll-behavior:contain}
 html body dialog:not([open]){display:none!important}
@@ -131,3 +131,111 @@ body{color:var(--theme-text);background:linear-gradient(135deg,#edf3ff,#f7f9ff 6
 .btn:not(.danger):not(.secondary):hover{background:var(--theme-primary-hover)}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--theme-focus);outline-offset:3px}
 .page-links{color:var(--theme-primary)}
+
+/* Modern UI polish layer: cohesive elevation, spacing, typography, and micro-interactions. */
+:root{
+ --theme-bg-canvas:#f4f7fc;
+ --theme-card-border:rgba(203,219,242,.78);
+ --theme-shadow-sm:0 1px 2px rgba(15,39,80,.04),0 4px 12px rgba(15,39,80,.04);
+ --theme-shadow-md:0 2px 6px rgba(15,39,80,.04),0 12px 28px rgba(15,39,80,.07);
+ --theme-shadow-btn:0 3px 10px rgba(7,103,232,.22);
+ --theme-radius-lg:14px;
+ --theme-radius-md:10px;
+}
+body{
+ font-family:'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+ background:radial-gradient(circle at 12% 0%,#e2edff 0%,transparent 42%),radial-gradient(circle at 88% 100%,#dceaff 0%,transparent 46%),var(--theme-bg-canvas);
+ background-attachment:fixed;
+ color:#1a2e4c;
+ -webkit-font-smoothing:antialiased;
+}
+.panel-card,.phach-card,.login-container,.info-card,.school-card,.selected-card,.vb-card,.news-card,.location-card,.dashboard-panel{
+ border-color:var(--theme-card-border);
+ border-radius:var(--theme-radius-lg);
+ box-shadow:var(--theme-shadow-sm);
+ transition:box-shadow .2s ease,border-color .2s ease;
+}
+.panel-card:hover,.vb-card:hover,.news-card:hover{
+ box-shadow:var(--theme-shadow-md);
+}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{
+ border-radius:8px;
+ border:1px solid #c6d7ee;
+ transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):focus,select:focus,textarea:focus{
+ border-color:var(--theme-primary);
+ box-shadow:0 0 0 3px rgba(7,103,232,.14);
+}
+input:disabled,select:disabled,textarea:disabled{
+ background:#f1f5fb!important;
+ color:#647896!important;
+ border-color:#dce6f4!important;
+ cursor:not-allowed;
+}
+.data-content button,.ui-submit,.btn-primary,.btn-primary-custom,.btn-login,.btn-login-nav,.period-primary,.sw-primary,.pd-primary{
+ background:linear-gradient(135deg,#0d6ff2,#0556c6);
+ border:1px solid #0658cb;
+ border-radius:9px;
+ box-shadow:var(--theme-shadow-btn);
+ font-weight:600;
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.data-content button:not(:disabled):hover,.ui-submit:not(:disabled):hover,.btn-primary:not(:disabled):hover,.btn-primary-custom:not(:disabled):hover,.btn-login:not(:disabled):hover,.btn-login-nav:not(:disabled):hover,.period-primary:not(:disabled):hover,.sw-primary:not(:disabled):hover,.pd-primary:not(:disabled):hover{
+ filter:brightness(1.04);
+ transform:translateY(-1px);
+ box-shadow:0 6px 16px rgba(7,103,232,.28);
+}
+.data-content button:not(:disabled):active,.ui-submit:not(:disabled):active,.btn-primary:not(:disabled):active,.period-primary:not(:disabled):active{
+ transform:translateY(0);
+}
+.period-secondary,.sw-secondary,.pd-secondary,.btn-light,.btn.secondary{
+ border-radius:9px;
+ font-weight:600;
+ transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+.period-secondary:hover,.sw-secondary:hover,.pd-secondary:hover{
+ background:#eef4ff;
+ border-color:#adc8ee;
+}
+.ui-message{
+ border-radius:10px;
+ padding:13px 16px;
+ font-weight:500;
+ line-height:1.6;
+ border:1px solid transparent;
+ border-left-width:4px;
+ box-shadow:0 2px 8px rgba(15,39,80,.04);
+}
+.ui-message.success{
+ background:#ecfdf5;
+ color:#0f6a44;
+ border-color:#b8ebd2;
+ border-left-color:#10b981;
+}
+.ui-message.error{
+ background:#fff1f2;
+ color:#9f1239;
+ border-color:#fecdd3;
+ border-left-color:#e11d48;
+}
+.data-content table,.location-table,.dashboard-table{
+ border-collapse:separate;
+ border-spacing:0;
+}
+.data-content th,.location-table th,.dashboard-table th{
+ font-weight:700;
+ font-size:11.5px;
+ letter-spacing:.015em;
+ color:#365583;
+ background:#eef4fc;
+}
+.data-content tbody tr,.location-table tbody tr{
+ transition:background-color .14s ease;
+}
+.data-content tbody tr:hover td,.location-table tbody tr:hover td{
+ background:#f6faff;
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;transform:none!important}
+}

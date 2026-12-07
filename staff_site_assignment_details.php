@@ -1,0 +1,7 @@
+<?php
+$sd_details=array('coi_thi'=>array(),'cham_thi'=>array());$sd_settings=period_configuration($sw_dot);
+foreach(rows('SELECT DISTINCT cb.user_id,cb.mon_id,cb.vai_tro,p.dia_diem_id,p.ten_phong,m.ten_mon FROM phong_thi_can_bo cb JOIN phong_thi p ON p.id=cb.phong_id JOIN dia_diem_dot cfg ON cfg.dia_diem_id=p.dia_diem_id JOIN mon_thi m ON m.id=cb.mon_id WHERE cfg.dot_id=? ORDER BY p.ten_phong,m.id',array($sw_dot)) as $sd_row){
+    $sd_sessions=array();if(!empty($sd_settings['schedule']))foreach($sd_settings['schedule'] as $sd_slot)if($sd_slot['subject']==$sd_row['mon_id'])$sd_sessions[]=date('d/m/Y',strtotime($sd_slot['date'])).' · '.($sd_slot['session']==='sang'?'Buổi sáng':'Buổi chiều');
+    $sd_details['coi_thi'][$sd_row['dia_diem_id']][$sd_row['user_id']][]=array($sd_row['ten_phong'].' · '.$sd_row['ten_mon'].' · '.($sd_row['vai_tro']==='chinh'?'Giám thị 1':'Giám thị 2'),$sd_sessions?implode(', ',$sd_sessions):'Chưa xếp lịch thi');
+}
+foreach(rows('SELECT DISTINCT pc.user_id,b.dia_diem_id,ct.ten_to,m.ten_mon FROM cham_thi_phan_cong pc JOIN cham_thi_to ct ON ct.dot_id=pc.dot_id AND ct.mon_id=pc.mon_id AND ct.user_id=pc.user_id JOIN cham_thi_to_diem b ON b.dot_id=ct.dot_id AND b.mon_id=ct.mon_id AND b.ten_to=ct.ten_to JOIN mon_thi m ON m.id=pc.mon_id WHERE pc.dot_id=? ORDER BY ct.ten_to,m.id',array($sw_dot)) as $sd_row)$sd_details['cham_thi'][$sd_row['dia_diem_id']][$sd_row['user_id']][]=array($sd_row['ten_to'],$sd_row['ten_mon']);

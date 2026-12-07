@@ -1,0 +1,12 @@
+﻿(function(){
+var node=document.getElementById('mtDraftContext');if(!node)return;
+var context=JSON.parse(node.textContent),drafts={};try{drafts=JSON.parse(localStorage.getItem(context.key)||'{}')||{};}catch(e){}
+var saved=context.saved||{},boxes=Array.from(document.querySelectorAll('input[name="marker_ids[]"]')),current=context.subject+'|'+context.team;
+function ids(values){return Array.from(new Set((Array.isArray(values)?values:[]).map(String))).sort();}
+Object.keys(drafts).forEach(function(key){if(!Array.isArray(drafts[key]))delete drafts[key];else if(JSON.stringify(ids(drafts[key]))===JSON.stringify(ids(saved[key])))delete drafts[key];});
+function store(){try{localStorage.setItem(context.key,JSON.stringify(drafts));}catch(e){}}
+function selections(){var result={};Object.keys(saved).forEach(function(k){result[k]=ids(saved[k]);});Object.keys(drafts).forEach(function(k){result[k]=ids(drafts[k]);});return result;}
+function redraw(){var all=selections();document.querySelectorAll('[data-mt-team]').forEach(function(tile){var key=context.subject+'|'+tile.getAttribute('data-mt-team');tile.textContent=ids(all[key]).length+' / 8 giáo viên'+(Object.prototype.hasOwnProperty.call(drafts,key)?' (chưa lưu)':'');});document.querySelectorAll('[data-mt-subject]').forEach(function(tile){var subject=tile.getAttribute('data-mt-subject'),people=new Set(),pending=false;Object.keys(all).forEach(function(k){if(k.split('|')[0]!==subject)return;all[k].forEach(function(id){people.add(id);});if(Object.prototype.hasOwnProperty.call(drafts,k))pending=true;});tile.textContent=people.size+' giáo viên đã chọn chấm môn này'+(pending?' (có lựa chọn chưa lưu)':'');});}
+if(boxes.length){var blocked=new Set();var all=selections();Object.keys(all).forEach(function(k){if(k!==current&&k.split('|')[0]===context.subject)all[k].forEach(function(id){blocked.add(id);});});boxes.forEach(function(b){if(blocked.has(b.value)){b.checked=false;b.disabled=true;b.closest('[data-mt-person]').hidden=true;}else if(Object.prototype.hasOwnProperty.call(drafts,current))b.checked=drafts[current].indexOf(b.value)!==-1;});boxes.forEach(function(b){b.dispatchEvent(new Event('change'));});function remember(){drafts[current]=boxes.filter(function(b){return b.checked&&!b.disabled;}).map(function(b){return b.value;});store();redraw();}boxes.forEach(function(b){b.addEventListener('change',remember);});}
+store();redraw();window.addEventListener('pageshow',function(e){if(e.persisted)location.reload();});
+})();

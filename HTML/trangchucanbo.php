@@ -333,9 +333,9 @@ require dirname(__FILE__).'/../ui.php'; ?>
 <link rel="stylesheet" href="../CSS/chucnang.css?v=20261130-blue-5">
 <link rel="stylesheet" href="../CSS/canbo-dashboard.css?v=20261130-blue-5">
 <link rel="stylesheet" href="../CSS/staff-workspace.css?v=20261130-blue-5">
-<link rel="stylesheet" href="../CSS/theme.css?v=20261205-centered-modals"><link rel="stylesheet" href="../CSS/periods.css?v=20261130-blue-5">
+<link rel="stylesheet" href="../CSS/theme.css?v=20261207-ui"><link rel="stylesheet" href="../CSS/periods.css?v=20261130-blue-5">
 <link rel="stylesheet" href="../CSS/staff-navigation.css?v=20261130-blue-5">
-<link rel="stylesheet" href="../CSS/staff-theme.css?v=20261203-blue-6"><link rel="stylesheet" href="../CSS/workflow-time.css?v=20261203-2">
+<link rel="stylesheet" href="../CSS/staff-theme.css?v=20261207-ui"><link rel="stylesheet" href="../CSS/workflow-time.css?v=20261203-2">
 <link rel="stylesheet" href="../CSS/invigilation-assignment.css?v=20261203-1">
 </head>
 <body class="theme-page-trangchucanbo">

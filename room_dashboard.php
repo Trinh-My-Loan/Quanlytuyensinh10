@@ -23,6 +23,15 @@ function rd_rooms($context,$filtered=true){
     }return $result;
 }
 function rd_statistics($rooms){$stats=array('rooms'=>count($rooms),'capacity'=>0,'students'=>0,'available'=>0);foreach($rooms as $r){$stats['capacity']+=(int)$r['suc_chua'];$stats['students']+=(int)$r['students'];if($r['status']!=='maintenance'&&$r['students']<$r['suc_chua'])$stats['available']++;}return $stats;}
+function rd_candidate_statistics($context){
+    $result=array('total'=>0,'pending'=>0,'sites'=>array());if(!$context['period'])return $result;
+    foreach($context['places'] as $place){if((int)$context['place_id']>0&&$place['id']!=$context['place_id'])continue;$result['sites'][$place['id']]=array('name'=>$place['ten_dia_diem'],'total'=>0,'pending'=>0,'schools'=>array());}
+    $schools=rows('SELECT ds.dia_diem_id,t.id,t.ten_truong FROM dia_diem_thcs ds JOIN truong t ON t.id=ds.truong_thcs_id WHERE ds.dot_id=?',array($context['id']));
+    foreach($schools as $school)if(isset($result['sites'][$school['dia_diem_id']]))$result['sites'][$school['dia_diem_id']]['schools'][$school['ten_truong']]=0;
+    $assigned=array();foreach(rows('SELECT DISTINCT pp.ho_so_id FROM phan_phong pp JOIN ho_so hs ON hs.id=pp.ho_so_id WHERE hs.ky_thi_id=?',array($context['period']['ky_thi_id'])) as $r)$assigned[$r['ho_so_id']]=true;
+    $seen=array();foreach(lr_rows($context['period'],(int)$context['place_id']) as $candidate){if(isset($seen[$candidate['id']])||!isset($result['sites'][$candidate['place_id']]))continue;$seen[$candidate['id']]=true;$site=&$result['sites'][$candidate['place_id']];$site['total']++;$result['total']++;$school=$candidate['middle_school'];if(!isset($site['schools'][$school]))$site['schools'][$school]=0;$site['schools'][$school]++;if(!isset($assigned[$candidate['id']])){$site['pending']++;$result['pending']++;}unset($site);}
+    return $result;
+}
 function rd_status_label($status){$labels=array('full'=>'Đã đủ','partial'=>'Còn chỗ','empty'=>'Còn chỗ','maintenance'=>'Bảo trì');return isset($labels[$status])?$labels[$status]:'Còn chỗ';}
 function rd_operating_status($id,$status,$context){
     need(in_array($status,array('ready','maintenance')),'Trạng thái vận hành không hợp lệ.');if(!room_maintenance_ready()){need($status==='ready','Cần chạy database/phong_thi_van_hanh.sql để quản lý phòng bảo trì.');return;}

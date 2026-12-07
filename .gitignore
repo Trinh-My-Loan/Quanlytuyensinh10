@@ -16,3 +16,6 @@ tests/runtime/
 /database/full_manifest.json
 /database/actor_accounts_README.txt
 /artifacts/csdl/schema.sql
+/downloads/
+!/database/appeal_period.sql
+!/database/appeal_results.sql

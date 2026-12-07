@@ -22,10 +22,10 @@
     }
     var form = document.getElementById('rdFilters');
     if (!form) return;
-    document.getElementById('rdPeriod').addEventListener('change', function () { document.getElementById('rdPlace').value = '0'; form.submit(); });
-    document.getElementById('rdPlace').addEventListener('change', function () { form.submit(); });
-    document.getElementById('rdStatus').addEventListener('change', function () { form.submit(); });
-    document.getElementById('rdPerPage').addEventListener('change', function () { this.form.submit(); });
+    var roomStatus = document.getElementById('rdStatus');
+    if (roomStatus) roomStatus.addEventListener('change', function () { form.submit(); });
+    var perPage = document.getElementById('rdPerPage');
+    if (perPage) perPage.addEventListener('change', function () { this.form.submit(); });
     var create = document.getElementById('rdCreateDialog');
     var edit = document.getElementById('rdEditDialog');
     root.querySelectorAll('.rd-edit-trigger').forEach(function (link) {

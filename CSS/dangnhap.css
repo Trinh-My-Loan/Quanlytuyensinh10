@@ -180,3 +180,12 @@ body {
 .back-home a:hover {
     color: var(--theme-primary);
 }
+
+.theme-page-dangnhap {
+    background: radial-gradient(circle at 20% 15%, #dbe9ff 0%, transparent 45%), radial-gradient(circle at 85% 85%, #d2e4ff 0%, transparent 45%), #f2f6fd;
+}
+.theme-page-dangnhap .login-container {
+    border-radius: 22px;
+    box-shadow: 0 20px 56px rgba(15, 39, 80, 0.12);
+    border: 1px solid rgba(203, 219, 242, 0.85);
+}

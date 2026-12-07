@@ -9,3 +9,6 @@
 .sh-school-group .sh-table-scroll{overflow-x:auto}
 .sh-school-group .sh-operating-status{white-space:nowrap;overflow-wrap:normal}
 .sh-school-group .sh-address-detail{display:block;font-size:11px;line-height:1.5;color:#84949f;margin-top:4px}
+
+/* Independent toggles for THCS and THPT school lists. */
+.sh-group-collapse>summary{cursor:pointer;list-style:none;gap:14px}.sh-group-collapse>summary::-webkit-details-marker{display:none}.sh-group-collapse>summary h2{margin-right:auto}.sh-group-collapse .sh-collapse-button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #cbdff8;border-radius:8px;background:#f0f6ff;color:#0866ef;font-size:12px;font-weight:600;white-space:nowrap}.sh-group-collapse[open] .sh-expand-label,.sh-group-collapse:not([open]) .sh-collapse-label{display:none}.sh-group-collapse[open] .sh-collapse-button i{transform:rotate(180deg)}.sh-group-collapse>summary:focus-visible{outline:2px solid #0866ef;outline-offset:4px;border-radius:8px}@media(max-width:600px){.sh-group-collapse>summary{flex-wrap:wrap}.sh-group-collapse>summary h2{font-size:18px}}

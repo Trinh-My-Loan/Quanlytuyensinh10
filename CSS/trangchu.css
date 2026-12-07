@@ -349,3 +349,43 @@ body {
     }
 }
 .home-account{position:relative}.home-account>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 13px;background:#e8f0ff;border-radius:8px;color:#0755cf;font-size:14px;white-space:nowrap}.home-account>summary::-webkit-details-marker{display:none}.home-account>summary>.fa-circle-user{font-size:23px}.home-account>summary>.fa-chevron-down{font-size:11px}.home-account-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;min-width:220px;padding:8px;background:white;border:1px solid #dbe4f3;border-radius:10px;box-shadow:0 8px 24px #1d3c6a22}.home-account-menu a,.home-account-menu button{display:block;width:100%;text-align:left;padding:11px 12px!important;font-size:14px!important;line-height:1.5;border:0;background:transparent;color:#244776;font-family:inherit;text-decoration:none;cursor:pointer}.home-account-menu a:hover,.home-account-menu button:hover{background:#edf4ff;border-radius:6px}.home-account-menu form{margin:0}.home-account-menu button{border-top:1px solid #e4ebf5;color:#b33b43}
+
+/* Public home polish */
+.theme-page-index>.navbar{
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(12px);
+    box-shadow:0 4px 20px rgba(15,39,80,.06);
+}
+.theme-page-index .card-action{
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);
+    border-radius:16px;
+    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.theme-page-index .card-action:hover{
+    transform:translateY(-4px);
+}
+.theme-page-index .section-title{
+    position:relative;
+    padding-bottom:10px;
+}
+.theme-page-index .section-title::after{
+    content:'';
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:0;
+    width:56px;
+    height:3px;
+    border-radius:99px;
+    background:linear-gradient(90deg,#0767e8,#3895f5);
+}
+.theme-page-index .vb-card,
+.theme-page-index .news-card{
+    border-radius:14px;
+    transition:transform .18s ease,box-shadow .18s ease;
+}
+.theme-page-index .vb-card:hover,
+.theme-page-index .news-card:hover{
+    transform:translateY(-3px);
+}

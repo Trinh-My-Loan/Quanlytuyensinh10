@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__FILE__).'/school_dashboard.php';$school_level=sh_level();$all=sh_rows(false);$school_totals=sh_period_stats(sh_get('dot_id','0'));$list=sh_rows();$stats=sh_stats($list);$types=sh_types();$areas=array();foreach($all as $r)if($r['quan_huyen']!=='')$areas[$r['quan_huyen']]=$r['quan_huyen'];sort($areas);$pages=max(1,(int)ceil(count($list)/20));$page_no=max(1,min($pages,(int)sh_get('school_page','1')));$visible=array_slice($list,($page_no-1)*20,20);
 ?>
-<link rel="stylesheet" href="../CSS/room-dashboard.css"><link rel="stylesheet" href="../CSS/school-dashboard.css?v=20261205-school-status"><link rel="stylesheet" href="../CSS/school-list-layout.css?v=20261205-address">
+<link rel="stylesheet" href="../CSS/room-dashboard.css"><link rel="stylesheet" href="../CSS/school-dashboard.css?v=20261205-school-status"><link rel="stylesheet" href="../CSS/school-list-layout.css?v=20261207-collapse">
 <section class="rd-workspace sh-workspace"><div class="rd-breadcrumb">Tổng quan / Quản lý tuyển sinh / <strong>Danh sách trường THCS/THPT</strong></div><h1>Danh sách trường THCS/THPT</h1><p class="sh-subtitle">Quản lý riêng danh sách trường THCS và trường THPT trên địa bàn.</p>
 <div class="sh-toolbar"><button class="rd-button rd-primary" id="shCreateOpen">＋ Thêm trường</button><button class="rd-button sh-sync" id="shImportOpen"><i class="fa-solid fa-arrows-rotate"></i> Nhập dữ liệu / Đồng bộ</button><a class="rd-button rd-outline" id="shExport" href="<?php echo h(sh_url(array('school_download'=>'csv'))); ?>"><i class="fa-solid fa-download"></i> Xuất danh sách (CSV)</a></div>
 <div class="sh-stats">

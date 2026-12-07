@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__FILE__).'/candidate_actions.php';
-$candidate_titles=array('tongquan'=>'Tổng quan','hoso'=>'Cập nhật hồ sơ','nguyenvong'=>'Đăng ký nguyện vọng','thongtin'=>'Xem thông tin xét tuyển','ketqua'=>'Kết quả xét tuyển','phuckhao'=>'Đăng ký phúc khảo','matkhau'=>'Đổi mật khẩu');
+require_once dirname(__FILE__).'/candidate_exam_ticket.php';
+$candidate_titles=array('tongquan'=>'Tổng quan','hoso'=>'Cập nhật hồ sơ','nguyenvong'=>'Đăng ký nguyện vọng','theduthi'=>'In thẻ dự thi','thongtin'=>'Xem thông tin xét tuyển','ketqua'=>'Kết quả xét tuyển','phuckhao'=>'Đăng ký phúc khảo','matkhau'=>'Đổi mật khẩu');
 $candidate_panel=isset($_GET['panel'])?$_GET['panel']:'tongquan';
 if(!isset($candidate_titles[$candidate_panel]))$candidate_panel='tongquan';
 function candidate_url($panel){
@@ -15,7 +16,7 @@ function candidate_navigation(){
     echo '<a href="'.h(candidate_url('tongquan')).'"'.($candidate_panel==='tongquan'?' class="active"':'').'><i class="fa-solid fa-house"></i> Tổng quan</a>';
     echo '<details open><summary><i class="fa-solid fa-notes-medical"></i> Hồ sơ &amp; Nguyện vọng <i class="fa-solid fa-chevron-down"></i></summary><div class="candidate-submenu">';
     foreach(array('personal'=>'Hồ sơ thí sinh','education'=>'Thông tin học tập','documents'=>'Giấy tờ minh chứng') as $key=>$title)echo '<a href="'.h(candidate_url('hoso').'&section='.$key).'"'.($candidate_panel==='hoso'&&$section===$key?' class="active" aria-current="page"':'').'>'.h($title).'</a>';
-    echo '<a href="'.h(candidate_url('nguyenvong')).'"'.($candidate_panel==='nguyenvong'?' class="active" aria-current="page"':'').'>Đăng ký nguyện vọng</a></div></details>';
+    echo '<a href="'.h(candidate_url('nguyenvong')).'"'.($candidate_panel==='nguyenvong'?' class="active" aria-current="page"':'').'>Đăng ký nguyện vọng</a><a href="'.h(candidate_url('theduthi')).'"'.($candidate_panel==='theduthi'?' class="active" aria-current="page"':'').'>In thẻ dự thi</a></div></details>';
     echo '<details open><summary><i class="fa-solid fa-table-cells-large"></i> Tra cứu &amp; Phúc khảo <i class="fa-solid fa-chevron-down"></i></summary><div class="candidate-submenu">';
     foreach(array('thongtin','ketqua','phuckhao') as $key)echo '<a href="'.h(candidate_url($key)).'"'.($candidate_panel===$key?' class="active" aria-current="page"':'').'>'.h($candidate_titles[$key]).'</a>';
     echo '</div></details><hr><a href="'.h(candidate_url('matkhau')).'"'.($candidate_panel==='matkhau'?' class="active"':'').'><i class="fa-solid fa-lock"></i> Đổi mật khẩu</a>';
@@ -23,6 +24,7 @@ function candidate_navigation(){
 }
 function candidate_content(){
     global $candidate_titles,$candidate_panel,$profile,$dot,$hid,$did,$profiles,$dots,$wish_reason;
+    if($candidate_panel==='theduthi'){global $account;require dirname(__FILE__).'/candidate_exam_ticket_ui.php';return;}
     if($candidate_panel==='hoso'){require dirname(__FILE__).'/candidate_profile_ui.php';return;}
     if($candidate_panel==='thongtin'){require dirname(__FILE__).'/candidate_admissions_ui.php';return;}
     if($candidate_panel==='phuckhao'){require dirname(__FILE__).'/candidate_appeals_ui.php';return;}

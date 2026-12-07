@@ -16,7 +16,7 @@
     --theme-focus: #87b7ff;
     background: var(--candidate-background);
     color: var(--candidate-text);
-    font-family: Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 }
 
 .candidate-profile-page .header {
@@ -196,3 +196,52 @@
 .candidate-profile-page .home-welcome h1{color:var(--candidate-heading)}
 .candidate-profile-page .home-card-heading h2 i{color:var(--candidate-primary)}
 .candidate-profile-page .home-welcome-line{background:var(--candidate-primary)}
+
+/* Candidate portal modern polish */
+.candidate-profile-page .header{
+    box-shadow:0 4px 16px rgba(15,39,80,.10);
+}
+.candidate-profile-page .candidate-menu{
+    padding:16px 12px;
+    box-shadow:4px 0 18px rgba(15,39,80,.05);
+}
+.candidate-profile-page .candidate-menu > a,
+.candidate-profile-page .candidate-menu .candidate-submenu a{
+    border-radius:9px;
+    transition:background-color .16s ease,color .16s ease,transform .14s ease;
+}
+.candidate-profile-page .candidate-menu > a:hover,
+.candidate-profile-page .candidate-menu .candidate-submenu a:hover{
+    transform:translateX(2px);
+}
+.candidate-profile-page .candidate-menu > a.active,
+.candidate-profile-page .candidate-menu .candidate-submenu a.active{
+    background:linear-gradient(90deg,#e3efff,#eff6ff);
+    box-shadow:0 2px 6px rgba(7,103,232,.08);
+}
+.candidate-profile-page .profile-card,
+.candidate-profile-page .info-card,
+.candidate-profile-page .home-card,
+.candidate-profile-page .documents-list,
+.candidate-profile-page .appeal-steps,
+.candidate-profile-page .wish-bottom-actions{
+    border-radius:14px;
+    border:1px solid rgba(203,219,242,.78);
+    box-shadow:0 2px 6px rgba(15,39,80,.03),0 8px 24px rgba(15,39,80,.05);
+}
+.candidate-profile-page .profile-tabs{
+    border-radius:12px;
+    padding:6px;
+    background:#fff;
+    border:1px solid rgba(203,219,242,.8);
+}
+.candidate-profile-page .profile-tabs a{
+    border-radius:9px;
+    transition:background-color .16s ease,color .16s ease;
+}
+.candidate-profile-page .candidate-main h1,
+.candidate-profile-page .page-heading h1{
+    color:#133970;
+    font-weight:800;
+    letter-spacing:-.02em;
+}

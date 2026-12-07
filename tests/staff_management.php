@@ -27,18 +27,35 @@ try{
     sw_reject('council_save',array_merge($post,array('council_mode'=>'edit','council_id'=>'999999999')),'không thuộc đợt');
     $_POST=array_merge($post,array('ten_hoi_dong'=>'Hội đồng đã sửa'));staff_manage_action('council_save');sw_assert(one('SELECT ten_hoi_dong FROM hoi_dong WHERE id=?',array($c['hoi_dong_id']))['ten_hoi_dong']==='Hội đồng đã sửa','Council update failed');
     $_POST=array('council_dot'=>$dot,'member_id'=>(string)$p1,'member_role'=>'Thư ký','member_status'=>'hoat_dong');staff_manage_action('council_member');$_POST['member_role']='Chủ tịch';staff_manage_action('council_member');sw_assert(one('SELECT nhiem_vu FROM phan_cong WHERE hoi_dong_id=? AND user_id=?',array($c['hoi_dong_id'],$p1))['nhiem_vu']==='Chủ tịch','Role transfer failed');
+    $_POST['member_place_id']=(string)$place;staff_manage_action('council_member');
+    $siteSettings=period_configuration($dot);sw_assert($siteSettings['council_member_places'][$p1]==$place,'Chairman site not saved');
+    sw_assert(isset($siteSettings['schedule'],$siteSettings['marking_schedule']),'Site assignment removed schedules');
+    sw_reject('council_member',array('council_dot'=>$dot,'member_id'=>(string)$p1,'member_role'=>'Thư ký','member_status'=>'hoat_dong','member_place_id'=>'999999999'),'không thuộc đợt');
+    $_POST=array('council_dot'=>$dot,'member_id'=>(string)$p1,'member_role'=>'Thư ký','member_status'=>'hoat_dong','member_place_id'=>(string)$place);staff_manage_action('council_member');
+    sw_assert(period_configuration($dot)['council_member_places'][$p1]==$place,'Secretary site not saved');
+    $savedGet=$_GET;$_GET=array('panel'=>'hoidong','council_op'=>'assign','dot_id'=>(string)$dot,'council_id'=>(string)$c['hoi_dong_id']);
+    $fixturePlace=$place;ob_start();require dirname(__FILE__).'/../staff_workspace_ui.php';$siteHtml=ob_get_clean();$_GET=$savedGet;$place=$fixturePlace;
+    sw_assert(strpos($siteHtml,'name="member_place_id"')!==false,'Council site selector missing');
+    sw_assert(strpos($siteHtml,'location_action=view')!==false&&strpos($siteHtml,'location_id='.$place)!==false,'Assigned site link missing');
     $_POST['confirmed']='1';staff_manage_action('council_remove');sw_assert(!one('SELECT * FROM phan_cong WHERE hoi_dong_id=? AND user_id=?',array($c['hoi_dong_id'],$p1)),'Member removal failed');
+    $siteSettings=period_configuration($dot);sw_assert(!isset($siteSettings['council_member_places'][$p1]),'Removed council member kept site');
     // The account login role may differ from the staff duties configured in the profile.
     $roleColumn=one("SHOW COLUMNS FROM users LIKE 'role'");
     if(strpos($roleColumn['Type'],"'chamthi'")!==false)run_sql("UPDATE users SET role='chamthi' WHERE id=?",array($p2));
     $inv=array('room_dot_id'=>(string)$dot,'room_place_id'=>(string)$place,'room_id'=>(string)$room,'subject_id'=>(string)$subject,'invigilator1'=>(string)$p1,'invigilator2'=>(string)$p2);$_POST=$inv;staff_manage_action('staff_invigilate');sw_assert(count(rows('SELECT * FROM phong_thi_can_bo WHERE phong_id=?',array($room)))===2,'Invigilation pair not saved');
     sw_reject('staff_invigilate',array_merge($inv,array('room_id'=>(string)$room2)),'phòng khác');
     sw_reject('staff_invigilate',array_merge($inv,array('invigilator2'=>(string)$p1)),'phải khác nhau');
-    $mark=array('room_dot_id'=>(string)$dot,'room_place_id'=>(string)$place,'subject_id'=>(string)$subject,'ten_to'=>'Tổ 1','marker_ids'=>array((string)$p1));$_POST=$mark;staff_manage_action('staff_mark');sw_assert(one('SELECT ten_to FROM cham_thi_to WHERE dot_id=? AND user_id=?',array($dot,$p1))['ten_to']==='Tổ 1','Marking team not saved');
-    $_POST=array_merge($mark,array('ten_to'=>'Tổ 2','marker_ids'=>array((string)$p2)));staff_manage_action('staff_mark');sw_assert(count(rows('SELECT * FROM cham_thi_phan_cong WHERE dot_id=? AND mon_id=?',array($dot,$subject)))===2,'Other team lost');
-    sw_reject('staff_mark',array_merge($mark,array('marker_ids'=>array((string)$p3))),'Môn giảng dạy');
+    $team1=array((string)$p1);$team2=array((string)$p2);
+    for($i=0;$i<14;$i++){$extra=$base;$extra['ma_can_bo']='SW_EIGHT_'.$i;$extra['mon_id']=$subject;$extra['vai_tro']='cham_thi';$extra['gioi_han_ca']='10';$uid=(string)staff_save_profile($extra);if($i<7)$team1[]=$uid;else $team2[]=$uid;}
+    $mark=array('room_dot_id'=>(string)$dot,'room_place_id'=>(string)$place,'subject_id'=>(string)$subject,'ten_to'=>'Tổ 1','marker_ids'=>$team1);
+    sw_reject('staff_mark',array_merge($mark,array('marker_ids'=>array_slice($team1,0,7))),'đúng 8');
+    sw_reject('staff_mark',array_merge($mark,array('marker_ids'=>array_merge($team1,array((string)$p2)))),'đúng 8');
+    $_POST=$mark;staff_manage_action('staff_mark');sw_assert(one('SELECT ten_to FROM cham_thi_to WHERE dot_id=? AND user_id=?',array($dot,$p1))['ten_to']==='Tổ 1','Marking team not saved');
+    $_POST=array_merge($mark,array('ten_to'=>'Tổ 2','marker_ids'=>$team2));staff_manage_action('staff_mark');sw_assert(count(rows('SELECT * FROM cham_thi_phan_cong WHERE dot_id=? AND mon_id=?',array($dot,$subject)))===16,'Other team lost');
+    $wrongSubject=$team1;$wrongSubject[0]=(string)$p3;
+    sw_reject('staff_mark',array_merge($mark,array('marker_ids'=>$wrongSubject)),'Môn giảng dạy');
     sw_reject('staff_mark',array_merge($mark,array('ten_to'=>'Tổ 2')),'tổ chấm khác');
-    sw_reject('staff_mark',array_merge($mark,array('subject_id'=>(string)$subject2,'marker_ids'=>array((string)$p3,(string)$p3))),'bị chọn trùng');
+    sw_reject('staff_mark',array_merge($mark,array('subject_id'=>(string)$subject2,'marker_ids'=>array_fill(0,8,(string)$p3))),'đúng 8');
     $events=staff_schedule_rows();$over=false;foreach($events as $e)if($e['person']['id']==$p1&&strpos($e['warning'],'Vượt số ca')!==false)$over=true;sw_assert($over,'Missing workload warning');
     // Legacy conflicting assignments must still be visible as warnings.
     run_sql('INSERT INTO phong_thi_can_bo (phong_id,mon_id,user_id,vai_tro) VALUES (?,?,?,?)',array($room2,$subject,$p1,'chinh'));$events=staff_schedule_rows();$conflict=false;foreach($events as $e)if($e['person']['id']==$p1&&strpos($e['warning'],'Trùng lịch')!==false)$conflict=true;sw_assert($conflict,'Missing conflict warning');

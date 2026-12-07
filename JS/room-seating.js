@@ -2,12 +2,13 @@
     'use strict';
     var root = document.querySelector('.ss-workspace'); if (!root) return;
     var filters = document.getElementById('ssFilters');
-    document.getElementById('ssPlace').addEventListener('change', function () { document.getElementById('ssRoom').value = ''; filters.submit(); });
     ['ssRoom', 'ssSubject'].forEach(function (id) { document.getElementById(id).addEventListener('change', function () { filters.submit(); }); });
     document.getElementById('ssPrint').addEventListener('click', function () { window.print(); });
     var auto = document.getElementById('ssAutoForm');
     auto.addEventListener('submit', function (event) { if (!window.confirm('Sắp xếp lại các thí sinh đã có trong phòng theo SBD? Chỗ ngồi áp dụng chung cho các môn và giữ nguyên SBD.')) event.preventDefault(); });
     var seats = Array.prototype.slice.call(root.querySelectorAll('.ss-seat'));
+    var targetSeat = root.querySelector('.ss-target-profile');
+    if (targetSeat) requestAnimationFrame(function () { targetSeat.scrollIntoView({block: 'center', behavior: 'smooth'}); targetSeat.focus({preventScroll: true}); });
     var search = document.getElementById('ssSearch');
     function highlight() { var query = search.value.trim().toLocaleLowerCase('vi'); var matches = 0; seats.forEach(function (seat) { var match = !!query && seat.getAttribute('data-search').toLocaleLowerCase('vi').indexOf(query) !== -1; seat.classList.toggle('is-match', match); seat.classList.toggle('is-dimmed', !!query && !match); if (match) matches++; }); var status = document.getElementById('ssSearchStatus'); if (status) status.textContent = query ? 'Tìm thấy ' + matches + ' thí sinh trên phần sơ đồ đang xem.' : ''; }
     search.addEventListener('input', highlight); highlight();

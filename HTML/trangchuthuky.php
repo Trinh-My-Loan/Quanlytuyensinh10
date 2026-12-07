@@ -1,5 +1,12 @@
 <?php require_once dirname(__FILE__).'/../app.php';
-if(isset($_GET['tab']) && $_GET['tab']==='2'){header('Location: demo_quan_ly_phach.php');exit;}
+require_once dirname(__FILE__).'/../secretary_period_context.php';
+$secretary_period=secretary_open_period();
+if($secretary_period){
+    $secretary_needs_context=!isset($_GET['dot_id'],$_GET['ky_thi'])||(string)$_GET['dot_id']!==(string)$secretary_period['id']||(string)$_GET['ky_thi']!==(string)$secretary_period['ky_thi_id'];
+    $_GET['dot_id']=(string)$secretary_period['id'];$_GET['ky_thi']=(string)$secretary_period['ky_thi_id'];
+    if($_SERVER['REQUEST_METHOD']==='GET'&&$secretary_needs_context){header('Location: trangchuthuky.php?'.http_build_query($_GET));exit;}
+}else{$_GET['dot_id']='0';$_GET['ky_thi']='0';}
+
 require_once dirname(__FILE__).'/../marking_results.php';
 require dirname(__FILE__).'/../ui.php'; ?>
 <!DOCTYPE html>
@@ -134,8 +141,11 @@ require dirname(__FILE__).'/../ui.php'; ?>
 <link rel="stylesheet" href="../CSS/theme.css?v=20261203-blue-6">
 <link rel="stylesheet" href="../CSS/secretary-scores.css?v=20261203-1">
 <link rel="stylesheet" href="../CSS/marking-results.css?v=20261203-2">
+<link rel="stylesheet" href="../secretary-workflow.css?v=20261207-4">
+<link rel="stylesheet" href="../CSS/secretary-layout.css?v=20261207-1">
 </head>
 <body class="theme-page-trangchuthuky">
+<?php require dirname(__FILE__).'/../secretary_navigation_ui.php'; ?>
 
     <!-- Top Navigation -->
     <div class="top-navbar">
@@ -145,30 +155,11 @@ require dirname(__FILE__).'/../ui.php'; ?>
         <?php account_menu(); ?>
     </div>
 
-<div style="padding:12px 30px 0"><?php ui_links();ui_messages(); ?></div>
-    <!-- Main Layout -->
-    <div class="main-layout">
-        
-        <!-- Cột Trái: Menu chức năng thư ký -->
-        <div class="panel-card workflow-menu">
-            <div class="panel-title">Chức Năng Thư Ký</div>
-            <div class="tab-menu">
-                <button class="tab-btn" onclick="switchTab(0)"><span>1</span> Xem danh sách thi</button>
-                <button class="tab-btn active" onclick="switchTab(1)"><span>2</span> Nhập điểm thi (Excel)</button>
-                <button class="tab-btn" onclick="window.location.href='demo_quan_ly_phach.php'"><span>3</span> Quản lý phách</button>
-                <button class="tab-btn" onclick="window.location.href='trangchuthuky.php?tab=3&amp;ky_thi=<?php echo h(isset($_GET['ky_thi'])?(int)$_GET['ky_thi']:1); ?>'"><span>4</span> Thống kê kết quả chấm thi</button>
-            </div>
-        </div>
-
-        <!-- Cột Phải: Nội dung chi tiết chức năng Nhập điểm -->
-        <div class="panel-card"><div class="secretary-panel" id="secretary-0" hidden><div class="section-header">Danh sách bài thi</div><?php ui_part('Danh sách bài thi và điểm'); ?></div><div class="secretary-panel" id="secretary-1">
-            <?php require dirname(__FILE__).'/../secretary_scores_ui.php'; ?>
-            </div><div class="secretary-panel" id="secretary-2" hidden></div><div class="secretary-panel" id="secretary-3" hidden><?php require dirname(__FILE__).'/../marking_results_ui.php'; ?></div>
-        </div>
-    </div>
-    <script>function switchTab(index){document.querySelectorAll('.tab-btn').forEach(function(b,i){b.classList.toggle('active',i===index);});document.querySelectorAll('.secretary-panel').forEach(function(p,i){p.hidden=i!==index;});}switchTab(<?php echo isset($_GET['tab'])?max(0,min(3,(int)$_GET['tab'])):1; ?>);</script>
+<div class="sec-messages"><?php ui_messages(); ?></div>
+<?php if($secretary_period){ ?><div class="sec-period"><small>ĐỢT TUYỂN SINH ĐANG LÀM VIỆC</small><strong><?php echo h($secretary_period['ten_dot']); ?></strong></div><?php } ?>
+<?php require dirname(__FILE__).'/../secretary_workspace_ui.php'; ?>
 <?php ui_end(); ?>
-<script src="../JS/secretary-scores.js?v=20261203-1"></script>
+
 <script src="../JS/marking-results.js?v=20261203-2"></script>
 </body>
 </html>

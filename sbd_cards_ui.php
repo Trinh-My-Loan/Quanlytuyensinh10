@@ -1,7 +1,7 @@
 <?php
 $all_candidates=sb_candidates($sc,false,true,true);$places=array();$rooms=array();$codes=sb_room_codes();
 foreach($room_options as $r){if(!isset($places[$r['place_id']]))$places[$r['place_id']]=array('name'=>$r['ten_dia_diem'],'rows'=>array(),'rooms'=>0);if($r['id']){$rooms[$r['id']]=array('name'=>$r['ten_phong'],'place'=>$r['place_id'],'rows'=>array());$places[$r['place_id']]['rooms']++;}}
-$unassigned=0;foreach($all_candidates as $r){if(isset($places[$r['place_id']]))$places[$r['place_id']]['rows'][]=$r;if(isset($rooms[$r['phong_id']]))$rooms[$r['phong_id']]['rows'][]=$r;if(!$r['phong_id'])$unassigned++;}
+$unassigned=0;foreach($all_candidates as $r){if(isset($r['place_id'])&&isset($places[$r['place_id']]))$places[$r['place_id']]['rows'][]=$r;if(isset($r['phong_id'])&&isset($rooms[$r['phong_id']]))$rooms[$r['phong_id']]['rows'][]=$r;if(empty($r['phong_id']))$unassigned++;}
 $place_id=substr(sb_get('sbd_room'),0,2)==='p:'?substr(sb_get('sbd_room'),2):'';
 $active=isset($places[$place_id]);
 ?>

@@ -1,0 +1,3 @@
+<?php
+$secretary_exam_rows=rows('SELECT b.id AS `ID bài`,hs.so_bao_danh AS `SBD`,ts.ho_ten AS `Họ tên`,m.ten_mon AS `Môn`,t.ma_tui AS `Túi`,b.so_phach AS `Phách`,b.vang_thi AS `Vắng`,d.diem AS `Điểm`,d.ghi_chu AS `Ghi chú` FROM bai_thi b JOIN ho_so hs ON hs.id=b.ho_so_id JOIN thi_sinh ts ON ts.id=hs.thi_sinh_id JOIN mon_thi m ON m.id=b.mon_id JOIN tui_bai_thi t ON t.id=b.tui_id JOIN phong_thi p ON p.id=t.phong_id JOIN dia_diem_dot cfg ON cfg.dia_diem_id=p.dia_diem_id LEFT JOIN diem_thi d ON d.bai_thi_id=b.id WHERE cfg.dot_id=? AND hs.ky_thi_id=? ORDER BY hs.so_bao_danh,m.id',array((int)$_GET['dot_id'],$kid));
+table_data($secretary_exam_rows);

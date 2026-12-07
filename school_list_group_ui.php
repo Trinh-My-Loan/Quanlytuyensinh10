@@ -6,7 +6,7 @@ $group_page=max(1,min($group_pages,(int)sh_get($group_page_key,'1')));
 $visible=array_slice($group_list,($group_page-1)*20,20);
 ?>
 <section class="sh-school-group" id="schools-<?php echo strtolower($group_level); ?>" aria-labelledby="schools-title-<?php echo strtolower($group_level); ?>">
-<div class="sh-group-heading"><h2 id="schools-title-<?php echo strtolower($group_level); ?>">Danh sách trường <?php echo $group_level; ?></h2><span><?php echo count($group_list); ?> trường</span></div>
+<details class="sh-group-collapse" open><summary class="sh-group-heading"><h2 id="schools-title-<?php echo strtolower($group_level); ?>">Danh sách trường <?php echo $group_level; ?></h2><span><?php echo count($group_list); ?> trường</span><span class="sh-collapse-button"><span class="sh-collapse-label">Thu gọn</span><span class="sh-expand-label">Mở danh sách</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></summary>
 <form method="get" class="sh-group-search" action="trangchucanbo.php#schools-<?php echo strtolower($group_level); ?>">
 <?php $group_query_key='school_q_'.strtolower($group_level);$keep=array();parse_str(substr(sh_url(),strpos(sh_url(),'?')+1),$keep);unset($keep[$group_query_key],$keep[$group_page_key]);foreach($keep as $key=>$val): ?><input type="hidden" name="<?php echo h($key); ?>" value="<?php echo h($val); ?>"><?php endforeach; ?>
 <label for="search-<?php echo strtolower($group_level); ?>">Tìm kiếm trường <?php echo $group_level; ?></label><div><input id="search-<?php echo strtolower($group_level); ?>" type="search" name="<?php echo h($group_query_key); ?>" value="<?php echo h(sh_get($group_query_key)); ?>" placeholder="Nhập mã trường, tên trường hoặc địa chỉ..."><button class="rd-button rd-primary">Tìm kiếm</button><a class="rd-button rd-outline" href="<?php echo h(sh_url(array($group_query_key=>null,$group_page_key=>null)).'#schools-'.strtolower($group_level)); ?>">Đặt lại</a></div></form>
@@ -17,4 +17,4 @@ $visible=array_slice($group_list,($group_page-1)*20,20);
 <?php if($group_page>1): ?><a href="<?php echo h(sh_url(array($group_page_key=>$group_page-1)).'#schools-'.strtolower($group_level)); ?>">‹ Trước</a><?php endif; ?>
 <?php echo $group_page.' / '.$group_pages; ?>
 <?php if($group_page<$group_pages): ?><a href="<?php echo h(sh_url(array($group_page_key=>$group_page+1)).'#schools-'.strtolower($group_level)); ?>">Sau ›</a><?php endif; ?>
-</div></div></div></section>
+</div></div></div></details></section>

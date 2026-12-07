@@ -11,9 +11,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Đường dẫn CSS liên kết đúng cấu trúc thư mục -->
-    <link rel="stylesheet" href="../CSS/trangchu.css?v=20261130-blue-5">
+    <link rel="stylesheet" href="../CSS/trangchu.css?v=20261207-ui2">
 <link rel="stylesheet" href="../CSS/chucnang.css?v=20261130-blue-5">
-<link rel="stylesheet" href="../CSS/theme.css?v=20261203-blue-6">
+<link rel="stylesheet" href="../CSS/theme.css?v=20261207-ui">
 </head>
 <body class="theme-page-index">
 
@@ -112,13 +112,10 @@
 <div id="truong" class="ui-detail"><h3 class="section-title">Trường THPT và chỉ tiêu</h3><?php ui_part('Trường THPT và chỉ tiêu'); ?></div>
 <div id="tracuu" class="ui-detail"><h3 class="section-title">Tra cứu kết quả đã công bố</h3><?php ui_part('Tra cứu kết quả đã công bố'); ?></div>
 <div id="diadiem" class="ui-detail"><h3 class="section-title">Địa điểm thi</h3><div class="data-content"><?php table_data(rows('SELECT ten_dia_diem AS "Địa điểm",dia_chi AS "Địa chỉ" FROM dia_diem_thi')); ?></div></div>
-<p id="lienhe" class="ui-status">Liên hệ trường THCS hoặc cán bộ tuyển sinh để được hỗ trợ hồ sơ.</p>
     </div>
 
     <!-- Footer -->
-    <div class="footer">
-        <p>© 2026 Cổng Thông Tin Tuyển Sinh Lớp 10 THPT · Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh</p>
-    </div>
+    <div id="lienhe"></div>
 
 <?php ui_end(); ?>
 </body>

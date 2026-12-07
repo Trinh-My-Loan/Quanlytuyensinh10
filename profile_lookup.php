@@ -1,0 +1,8 @@
+<?php
+function profile_lookup_by_code($context,$code){
+    $normalized=strtoupper(preg_replace('/[\s-]+/','',trim($code)));need(preg_match('/^(?:HS)?([0-9]{1,10})$/',$normalized,$match),'Nhập mã hồ sơ dạng HS000123 hoặc số hồ sơ.');$id=(int)$match[1];$period=$context['period'];if(!$period)return false;
+    $meta=pr_metadata_ready();$sql='SELECT hs.id,hs.trang_thai,hs.so_bao_danh,ts.ho_ten,EXISTS(SELECT 1 FROM nguyen_vong nv WHERE nv.ho_so_id=hs.id AND nv.dot_id=?) AS registered,'.($meta?'tn.ngay_nop':'NULL').' AS ngay_dang_ky FROM ho_so hs JOIN thi_sinh ts ON ts.id=hs.thi_sinh_id'.($meta?' LEFT JOIN ho_so_tiep_nhan tn ON tn.ho_so_id=hs.id AND tn.dot_id='.(int)$period['id']:'').' WHERE hs.id=? AND hs.ky_thi_id=?';$result=one($sql,array($period['id'],$id,$period['ky_thi_id']));if(!$result)return false;
+    $has_codes=(bool)one("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='phong_thi_bo_sung'");
+    $rooms=rows('SELECT DISTINCT p.id,dd.ten_dia_diem,'.($has_codes?'b.ma_phong':'NULL AS ma_phong').' FROM phan_phong pp JOIN phong_thi p ON p.id=pp.phong_id JOIN dia_diem_thi dd ON dd.id=p.dia_diem_id JOIN dia_diem_dot cfg ON cfg.dia_diem_id=dd.id'.($has_codes?' LEFT JOIN phong_thi_bo_sung b ON b.phong_id=p.id':'').' WHERE pp.ho_so_id=? AND cfg.dot_id=? AND dd.ky_thi_id=? ORDER BY p.id',array($id,$period['id'],$period['ky_thi_id']));
+    $codes=array();foreach($rooms as $room)$codes[]=!empty($room['ma_phong'])?$room['ma_phong']:'P'.str_pad($room['id'],6,'0',STR_PAD_LEFT);$result['room_codes']=implode(', ',$codes);$places=array();foreach($rooms as $room)if(trim((string)$room['ten_dia_diem'])!=='')$places[]=$room['ten_dia_diem'];$result['exam_sites']=implode(', ',array_unique($places));return $result;
+}

@@ -21,11 +21,16 @@ function staff_validate_profile($data){
     need(ctype_digit((string)$data['mon_id'])&&one('SELECT id FROM mon_thi WHERE id=?',array($data['mon_id'])),'Chọn môn giảng dạy.');
     need(preg_match('/^0[0-9]{9}$/',$data['dien_thoai']),'SĐT phải gồm 10 chữ số, bắt đầu bằng 0.');
     need(preg_match('/^.{1,250}$/us',$data['dia_chi']),'Nhập địa chỉ không quá 250 ký tự.');
-    $roles=explode(',',$data['vai_tro']);need($roles&&!array_diff($roles,array('coi_thi','cham_thi','thu_ky','lanh_dao')),'Vai trò có thể đảm nhận không hợp lệ.');
+    $roles=$data['vai_tro']===''?array():explode(',',$data['vai_tro']);need(!array_diff($roles,array('coi_thi','cham_thi','thu_ky','lanh_dao')),'Vai trò có thể đảm nhận không hợp lệ.');
     need(in_array($data['trang_thai'],array('hoat_dong','tam_ngung')),'Trạng thái cán bộ không hợp lệ.');
     need(ctype_digit((string)$data['gioi_han_ca'])&&$data['gioi_han_ca']>=1&&$data['gioi_han_ca']<=1000,'Giới hạn số ca phải từ 1 đến 1000.');
 }
 function staff_save_profile($data,$user_id=0){
+    if(!isset($data['ma_can_bo'])||trim($data['ma_can_bo'])===''){
+        $current=$user_id?one('SELECT ma_can_bo FROM can_bo_ho_so WHERE user_id=?',array($user_id)):false;
+        if($current&&$current['ma_can_bo'])$data['ma_can_bo']=$current['ma_can_bo'];
+        else{rows('SELECT id FROM ky_thi ORDER BY id FOR UPDATE');$next=one('SELECT COALESCE(MAX(id),0)+1 AS next_id FROM users');$number=(int)$next['next_id'];do{$data['ma_can_bo']='CB-'.str_pad((string)$number++,4,'0',STR_PAD_LEFT);}while(one('SELECT user_id FROM can_bo_ho_so WHERE ma_can_bo=?',array($data['ma_can_bo']))||one('SELECT id FROM users WHERE username=?',array('cb_'.$data['ma_can_bo'])));}
+    }
     staff_validate_profile($data);
     need(!one('SELECT user_id FROM can_bo_ho_so WHERE ma_can_bo=? AND user_id<>?',array($data['ma_can_bo'],$user_id)),'Mã cán bộ đã tồn tại.');
     if($user_id){need(one("SELECT id FROM users WHERE id=? AND role IN ('canbo','thuky','admin','coithi','chamthi') FOR UPDATE",array($user_id)),'Không tìm thấy cán bộ.');run_sql('UPDATE users SET hoten=? WHERE id=?',array($data['hoten'],$user_id));}
@@ -40,28 +45,45 @@ function staff_save_profile($data,$user_id=0){
 function staff_schedule_rows(){
     $events=array();$people=array();foreach(staff_people(true) as $p)$people[$p['id']]=$p;
     $assignments=rows("SELECT cb.user_id,cb.mon_id,cfg.dot_id,dt.ten_dot,m.ten_mon,CONCAT(dd.ten_dia_diem,' / ',p.ten_phong) AS location,cb.vai_tro FROM phong_thi_can_bo cb JOIN phong_thi p ON p.id=cb.phong_id JOIN dia_diem_thi dd ON dd.id=p.dia_diem_id JOIN dia_diem_dot cfg ON cfg.dia_diem_id=dd.id JOIN dot_tuyen_sinh dt ON dt.id=cfg.dot_id JOIN mon_thi m ON m.id=cb.mon_id");
-    foreach($assignments as $a){$settings=period_configuration($a['dot_id']);if(!empty($settings['schedule']))foreach($settings['schedule'] as $slot)if($slot['subject']==$a['mon_id']&&isset($people[$a['user_id']]))$events[]=array('person'=>$people[$a['user_id']],'dot_id'=>$a['dot_id'],'period'=>$a['ten_dot'],'kind'=>'coi_thi','subject'=>$a['ten_mon'],'location'=>$a['location'],'role'=>$a['vai_tro']==='chinh'?'Giám thị 1':'Giám thị 2','date'=>$slot['date'],'session'=>$slot['session']);}
+    foreach($assignments as $a){$settings=period_configuration($a['dot_id']);if(!empty($settings['schedule']))foreach($settings['schedule'] as $slot)if($slot['subject']==$a['mon_id']&&isset($people[$a['user_id']]))$events[]=array('person'=>$people[$a['user_id']],'dot_id'=>$a['dot_id'],'period'=>$a['ten_dot'],'kind'=>'coi_thi','subject'=>$a['ten_mon'],'location'=>$a['location'],'role'=>$a['vai_tro']==='chinh'?'Giám thị 1':'Giám thị 2','date'=>$slot['date'],'session'=>$slot['session'],'start_time'=>isset($slot['start_time'])?$slot['start_time']:'','end_time'=>isset($slot['end_time'])?$slot['end_time']:'');}
     $assignments=rows("SELECT pc.*,dt.ten_dot,m.ten_mon,ct.ten_to FROM cham_thi_phan_cong pc JOIN dot_tuyen_sinh dt ON dt.id=pc.dot_id JOIN mon_thi m ON m.id=pc.mon_id LEFT JOIN cham_thi_to ct ON ct.dot_id=pc.dot_id AND ct.mon_id=pc.mon_id AND ct.user_id=pc.user_id");
-    foreach($assignments as $a){$settings=period_configuration($a['dot_id']);if(!empty($settings['marking_schedule']))foreach($settings['marking_schedule'] as $slot)if($slot['subject']==$a['mon_id']&&isset($people[$a['user_id']]))$events[]=array('person'=>$people[$a['user_id']],'dot_id'=>$a['dot_id'],'period'=>$a['ten_dot'],'kind'=>'cham_thi','subject'=>$a['ten_mon'],'location'=>$slot['place'],'role'=>$a['ten_to']?$a['ten_to']:'Chấm thi','date'=>$slot['date'],'session'=>$slot['session']);}
+    require_once dirname(__FILE__).'/marking_venues.php';
+    foreach($assignments as $a){$settings=period_configuration($a['dot_id']);$team_name=$a['ten_to']?$a['ten_to']:'Tổ 1';foreach(mv_schedule_entries($settings,$a['mon_id'],$team_name) as $slot)if(isset($people[$a['user_id']]))$events[]=array('person'=>$people[$a['user_id']],'dot_id'=>$a['dot_id'],'period'=>$a['ten_dot'],'kind'=>'cham_thi','subject'=>$a['ten_mon'],'location'=>$slot['place'],'role'=>$a['ten_to']?$a['ten_to']:'Chấm thi','date'=>$slot['date'],'session'=>$slot['session'],'start_time'=>isset($slot['start_time'])?$slot['start_time']:'','end_time'=>isset($slot['end_time'])?$slot['end_time']:'');}
     $counts=array();$slots=array();foreach($events as $e){$id=$e['person']['id'];$key=$id.':'.$e['dot_id'];$slot=$id.':'.$e['date'].':'.$e['session'];if(!isset($counts[$key]))$counts[$key]=0;if(!isset($slots[$slot]))$slots[$slot]=0;$counts[$key]++;$slots[$slot]++;}
     foreach($events as $i=>$e){$id=$e['person']['id'];$warnings=array();if($slots[$id.':'.$e['date'].':'.$e['session']]>1)$warnings[]='Trùng lịch';if($counts[$id.':'.$e['dot_id']]>$e['person']['gioi_han_ca'])$warnings[]='Vượt số ca ('.$counts[$id.':'.$e['dot_id']].'/'.$e['person']['gioi_han_ca'].')';$events[$i]['warning']=implode(' · ',$warnings);}
     return $events;
+}
+function staff_council_site_save($action,$dot,$user){
+    $settings=period_configuration($dot);
+    if($action==='council_remove'){
+        if(isset($settings['council_member_places'][$user]))unset($settings['council_member_places'][$user]);else return;
+    }else{
+        if(!isset($_POST['member_place_id']))return;
+        $place=value('member_place_id');
+        if($place!==''){
+            need(ctype_digit($place)&&one('SELECT dia_diem_id FROM dia_diem_dot WHERE dot_id=? AND dia_diem_id=?',array($dot,$place)),'Địa điểm không thuộc đợt tuyển sinh đang chọn.');
+            need(in_array(value('member_role'),array('Chủ tịch','Phó chủ tịch','Thư ký')),'Chỉ phân công địa điểm cho lãnh đạo và thư ký hội đồng.');
+            $settings['council_member_places'][$user]=(int)$place;
+        }elseif(isset($settings['council_member_places'][$user]))unset($settings['council_member_places'][$user]);else return;
+    }
+    run_sql('INSERT INTO dot_cau_hinh(dot_id,cau_hinh) VALUES (?,?) ON DUPLICATE KEY UPDATE cau_hinh=VALUES(cau_hinh)',array($dot,json_encode($settings)));
 }
 function staff_manage_action($action){
     global $account,$staff;
     need(allowed($staff),'Chỉ cán bộ/admin được thực hiện.');need(staff_schema_ready(),'Chưa cài đặt dữ liệu cán bộ và hội đồng.');
     rows('SELECT id FROM ky_thi ORDER BY id FOR UPDATE');
-    if($action==='staff_password'){
+    if($action==='staff_save'&&value('site_assignment')==='1'){require_once dirname(__FILE__).'/staff_site_directory.php';sd_save();
+    }elseif($action==='staff_password'){
         $user=one('SELECT password FROM users WHERE id=? FOR UPDATE',array($account['id']));need(auth_password_verify(value('current_password'),$user['password']),'Mật khẩu hiện tại không đúng.');
         need(strlen(value('new_password'))>=6&&strlen(value('new_password'))<=100,'Mật khẩu mới từ 6 đến 100 ký tự.');need(value('new_password')===value('confirm_password'),'Xác nhận mật khẩu không khớp.');need(!auth_password_verify(value('new_password'),$user['password']),'Mật khẩu mới phải khác mật khẩu hiện tại.');run_sql('UPDATE users SET password=? WHERE id=?',array(auth_password_hash(value('new_password')),$account['id']));$_SESSION['notice']='Đã đổi mật khẩu.';
     }elseif($action==='staff_save'){
         $data=array();foreach(array('ma_can_bo','hoten','truong_id','mon_id','dia_chi','dien_thoai','trang_thai','gioi_han_ca') as $k)$data[$k]=value($k);
-        $roles=isset($_POST['staff_roles'])&&is_array($_POST['staff_roles'])?$_POST['staff_roles']:array();foreach($roles as $role)need(is_string($role),'Vai trò không hợp lệ.');$data['vai_tro']=implode(',',array_unique($roles));
+        $existing_profile=(int)value('staff_id')?one('SELECT vai_tro FROM can_bo_ho_so WHERE user_id=?',array((int)value('staff_id'))):false;$roles=$existing_profile&&$existing_profile['vai_tro']!==''?explode(',',$existing_profile['vai_tro']):array();if(value('staff_roles_present')==='1')$roles=isset($_POST['staff_roles'])&&is_array($_POST['staff_roles'])?$_POST['staff_roles']:array();foreach($roles as $role)need(is_string($role),'Vai trò không hợp lệ.');$data['vai_tro']=implode(',',array_unique($roles));
         $login_role=value('login_role','canbo');
         need(in_array($login_role,array('canbo','coithi','chamthi')),'Vai trò tài khoản không hợp lệ.');
         if(!(int)value('staff_id')&&in_array($login_role,array('coithi','chamthi'))){
             need(strlen(value('initial_password'))>=6&&strlen(value('initial_password'))<=100,'Nhập mật khẩu đăng nhập từ 6 đến 100 ký tự.');
-            need(in_array($login_role==='coithi'?'coi_thi':'cham_thi',$roles),'Chọn nhiệm vụ tương ứng với vai trò tài khoản.');
+            
         }
         $saved_id=staff_save_profile($data,(int)value('staff_id'));
         if(!(int)value('staff_id')&&in_array($login_role,array('coithi','chamthi')))run_sql('UPDATE users SET role=?,password=? WHERE id=?',array($login_role,auth_password_hash(value('initial_password')),$saved_id));$_SESSION['notice']='Đã lưu thông tin cán bộ.';
@@ -90,11 +112,15 @@ function staff_manage_action($action){
         $c=one('SELECT hoi_dong_id FROM hoi_dong_dot WHERE dot_id=?',array(value('council_dot')));need($c,'Tạo hội đồng của đợt trước khi thêm thành viên.');$id=$c['hoi_dong_id'];$uid=value('member_id');need(ctype_digit($uid),'Cán bộ không hợp lệ.');
         if($action==='council_remove'){need(value('confirmed')==='1','Vui lòng xác nhận gỡ thành viên.');run_sql('DELETE FROM hoi_dong_thanh_vien WHERE hoi_dong_id=? AND user_id=?',array($id,$uid));run_sql('DELETE FROM phan_cong WHERE hoi_dong_id=? AND user_id=?',array($id,$uid));$_SESSION['notice']='Đã gỡ thành viên khỏi hội đồng.';}
         else{need(one("SELECT u.id FROM users u LEFT JOIN can_bo_ho_so cb ON cb.user_id=u.id WHERE u.id=? AND u.role IN ('canbo','thuky','admin','coithi','chamthi') AND (cb.trang_thai IS NULL OR cb.trang_thai<>'da_xoa')",array($uid)),'Không tìm thấy cán bộ.');need(in_array(value('member_role'),array('Chủ tịch','Phó chủ tịch','Thư ký','Thành viên')),'Vai trò hội đồng không hợp lệ.');need(in_array(value('member_status'),array('hoat_dong','tam_ngung')),'Trạng thái không hợp lệ.');run_sql('INSERT INTO phan_cong (hoi_dong_id,user_id,nhiem_vu) VALUES (?,?,?) ON DUPLICATE KEY UPDATE nhiem_vu=VALUES(nhiem_vu)',array($id,$uid,value('member_role')));run_sql('INSERT INTO hoi_dong_thanh_vien (hoi_dong_id,user_id,trang_thai) VALUES (?,?,?) ON DUPLICATE KEY UPDATE trang_thai=VALUES(trang_thai)',array($id,$uid,value('member_status')));$_SESSION['notice']='Đã lưu thành viên và vai trò trong hội đồng.';}
+        staff_council_site_save($action,value('council_dot'),$uid);
     }elseif($action==='staff_invigilate'){
         $ctx=room_context(value('room_dot_id'),value('room_place_id'),true);$room=room_record(value('room_id'),$ctx);$subject=value('subject_id');need(ctype_digit($subject),'Môn thi không hợp lệ.');$valid=false;foreach($ctx['subjects'] as $s)if($s['mon_id']==$subject)$valid=true;need($valid,'Môn thi không thuộc đợt.');
         $pair=array('chinh'=>value('invigilator1'),'du_phong'=>value('invigilator2'));need(($pair['chinh']==='')===($pair['du_phong']===''),'Chọn đủ giám thị 1 và giám thị 2, hoặc để trống cả hai để gỡ phân công.');foreach($pair as $uid)if($uid!=='')staff_eligible($uid,'coi_thi');
         $_POST['invigilators']=array();foreach(rows('SELECT * FROM phong_thi_can_bo WHERE phong_id=?',array($room['id'])) as $a)$_POST['invigilators'][$a['mon_id']][$a['vai_tro']]=$a['user_id'];$_POST['invigilators'][$subject]=$pair;room_staff_save();$_SESSION['notice']='Đã lưu phân công giám thị 1 / giám thị 2.';
     }elseif($action==='staff_mark'){
+        $team_users=isset($_POST['marker_ids'])&&is_array($_POST['marker_ids'])?$_POST['marker_ids']:array();
+        foreach($team_users as $team_user)need(is_scalar($team_user)&&ctype_digit((string)$team_user),'Cán bộ không hợp lệ.');
+        need(count($team_users)===8&&count(array_unique(array_map('intval',$team_users)))===8,'Mỗi tổ chấm phải có đúng 8 giáo viên khác nhau.');
         $ctx=marking_context(value('room_dot_id'),value('room_place_id'),true);$subject=value('subject_id');need(ctype_digit($subject),'Môn thi không hợp lệ.');$valid=false;foreach($ctx['subjects'] as $s)if($s['mon_id']==$subject)$valid=true;need($valid,'Môn thi không thuộc đợt.');
         $users=isset($_POST['marker_ids'])&&is_array($_POST['marker_ids'])?$_POST['marker_ids']:array();foreach($users as $uid){need(is_scalar($uid)&&ctype_digit((string)$uid),'Cán bộ không hợp lệ.');staff_eligible($uid,'cham_thi',$subject);}need(preg_match('/^.{1,100}$/us',value('ten_to')),'Nhập tên tổ chấm không quá 100 ký tự.');
         // Các tổ khác của cùng môn được giữ nguyên khi lưu tổ đang chọn.
